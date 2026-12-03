@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "algebra",
+    "title": "Algebra & equations",
+    "description": "Make the unknown feel familiar.",
+    "formula": "x\u00b2 + 5x + 6",
+    "color": "violet"
+  },
+  {
+    "slug": "number",
+    "title": "Number & proportion",
+    "description": "Build your numerical intuition.",
+    "formula": "\u00be \u00d7 120",
+    "color": "blue"
+  },
+  {
+    "slug": "geometry",
+    "title": "Geometry & measures",
+    "description": "See the shape of the problem.",
+    "formula": "a\u00b2 + b\u00b2 = c\u00b2",
+    "color": "coral"
+  },
+  {
+    "slug": "trigonometry",
+    "title": "Trigonometry",
+    "description": "Find a new angle.",
+    "formula": "sin \u03b8 = \u2157",
+    "color": "cyan"
+  },
+  {
+    "slug": "statistics",
+    "title": "Statistics & probability",
+    "description": "Make sense of the possibilities.",
+    "formula": "P(A) = \u00bd",
+    "color": "pink"
+  },
+  {
+    "slug": "calculus",
+    "title": "Calculus & functions",
+    "description": "Explore a world of change.",
+    "formula": "dy/dx = 3x\u00b2",
+    "color": "indigo"
+  }
+]

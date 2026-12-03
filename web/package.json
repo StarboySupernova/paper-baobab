@@ -1,0 +1,20 @@
+{
+  "name": "@paper-baobab/web",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "gatsby develop",
+    "build": "gatsby build",
+    "serve": "gatsby serve"
+  },
+  "dependencies": {
+    "gatsby": "5.16.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "katex": "^0.16.25",
+    "react-markdown": "^10.1.0",
+    "remark-math": "^6.0.0",
+    "rehype-katex": "^7.0.1",
+    "@fontsource/inter": "^5.2.8"
+  }
+}

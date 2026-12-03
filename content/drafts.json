@@ -1,0 +1,732 @@
+[
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "ZIMSEC",
+    "qualification": "O Level",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Topic exercise",
+    "externalOnly": false,
+    "_id": "drafts.pb-algebra-practice",
+    "slug": "algebra-practice",
+    "title": "Algebra & equations · topic practice",
+    "kind": "Topic questions",
+    "topics": [
+      "algebra"
+    ],
+    "description": "Make the unknown feel familiar. Original questions with a separate worked solution for each.",
+    "content": "## Before you begin\n\nShow your working. Suggested marks are provisional and await client checking.\n\nTry these questions before opening the worked solutions.",
+    "questions": [
+      {
+        "_key": "q1",
+        "number": "1",
+        "prompt": "Solve $3x+7=22$.",
+        "marks": 2,
+        "solution": "Subtract $7$: $3x=15$ (M1). Divide by $3$: $x=5$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q2",
+        "number": "2",
+        "prompt": "Factorise $x^2+5x+6$ and hence solve $x^2+5x+6=0$.",
+        "marks": 3,
+        "solution": "Two numbers with sum $5$ and product $6$ are $2$ and $3$. Thus $(x+2)(x+3)$ (M1, A1), so $x=-2$ or $x=-3$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q3",
+        "number": "3",
+        "prompt": "Solve the simultaneous equations $2x+y=11$ and $x-y=1$.",
+        "marks": 3,
+        "solution": "Add the equations: $3x=12$ (M1), hence $x=4$ (A1). Substitute into $x-y=1$: $y=3$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q4",
+        "number": "4",
+        "prompt": "A rectangle has width $x$ cm and length $(x+3)$ cm. Its area is $40\\text{ cm}^2$. Find its dimensions.",
+        "marks": 4,
+        "solution": "$x(x+3)=40$ (M1), so $x^2+3x-40=0$ and $(x+8)(x-5)=0$ (M1). Reject $x=-8$ because length is positive (A1). Width $5$ cm, length $8$ cm (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      }
+    ]
+  },
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "ZIMSEC",
+    "qualification": "O Level",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Topic exercise",
+    "externalOnly": false,
+    "_id": "drafts.pb-number-practice",
+    "slug": "number-practice",
+    "title": "Number & proportion · topic practice",
+    "kind": "Topic questions",
+    "topics": [
+      "number"
+    ],
+    "description": "Build your numerical intuition. Original questions with a separate worked solution for each.",
+    "content": "## Before you begin\n\nShow your working. Suggested marks are provisional and await client checking.\n\nTry these questions before opening the worked solutions.",
+    "questions": [
+      {
+        "_key": "q1",
+        "number": "1",
+        "prompt": "Write $0.375$ as a fraction in its simplest form.",
+        "marks": 2,
+        "solution": "$0.375=375/1000$ (M1). Divide numerator and denominator by $125$ to obtain $3/8$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q2",
+        "number": "2",
+        "prompt": "A bag costs $\\$48$ after a $20\\%$ discount. Find the original price.",
+        "marks": 3,
+        "solution": "The sale price is $80\\%$ of the original (M1). Original price $48/0.8=\\$60$ (M1, A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q3",
+        "number": "3",
+        "prompt": "Share $540$ in the ratio $2:3:4$.",
+        "marks": 3,
+        "solution": "Total parts $2+3+4=9$ (M1). One part is $60$ (M1). Shares: $120$, $180$, $240$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q4",
+        "number": "4",
+        "prompt": "A population of $8000$ increases by $5\\%$ each year. Find the population after two years.",
+        "marks": 3,
+        "solution": "Use compound growth: $8000(1.05)^2$ (M1, M1) $=8820$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      }
+    ]
+  },
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "ZIMSEC",
+    "qualification": "O Level",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Topic exercise",
+    "externalOnly": false,
+    "_id": "drafts.pb-geometry-practice",
+    "slug": "geometry-practice",
+    "title": "Geometry & measures · topic practice",
+    "kind": "Topic questions",
+    "topics": [
+      "geometry"
+    ],
+    "description": "See the shape of the problem. Original questions with a separate worked solution for each.",
+    "content": "## Before you begin\n\nShow your working. Suggested marks are provisional and await client checking.\n\nTry these questions before opening the worked solutions.",
+    "questions": [
+      {
+        "_key": "q1",
+        "number": "1",
+        "prompt": "A right-angled triangle has perpendicular sides $6$ cm and $8$ cm. Find its hypotenuse.\n\n![Right-angled triangle. Perpendicular sides 6 cm and 8 cm; hypotenuse c. Not drawn to scale.](/diagrams/right-triangle.png)",
+        "marks": 3,
+        "solution": "$c^2=6^2+8^2=100$ (M1, M1). Thus $c=10$ cm (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q2",
+        "number": "2",
+        "prompt": "The interior angles of a triangle are $x$, $2x$ and $3x$. Find all three angles.",
+        "marks": 3,
+        "solution": "$6x=180^\\circ$ (M1), so $x=30^\\circ$ (A1). Angles are $30^\\circ$, $60^\\circ$, $90^\\circ$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q3",
+        "number": "3",
+        "prompt": "A cylinder has radius $3$ cm and height $10$ cm. Find its volume in terms of $\\pi$.",
+        "marks": 3,
+        "solution": "$V=\\pi r^2h$ (M1) $=\\pi\\times 3^2\\times10$ (M1) $=90\\pi\\text{ cm}^3$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      }
+    ]
+  },
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "ZIMSEC",
+    "qualification": "O Level",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Topic exercise",
+    "externalOnly": false,
+    "_id": "drafts.pb-trigonometry-practice",
+    "slug": "trigonometry-practice",
+    "title": "Trigonometry · topic practice",
+    "kind": "Topic questions",
+    "topics": [
+      "trigonometry"
+    ],
+    "description": "Find a new angle. Original questions with a separate worked solution for each.",
+    "content": "## Before you begin\n\nShow your working. Suggested marks are provisional and await client checking.\n\nUse a calculator where needed.",
+    "questions": [
+      {
+        "_key": "q1",
+        "number": "1",
+        "prompt": "In a right-angled triangle, an acute angle $\\theta$ has opposite side $6$ cm and hypotenuse $10$ cm. Find $\\theta$ to one decimal place.",
+        "marks": 3,
+        "solution": "$\\sin\\theta=6/10=0.6$ (M1). $\\theta=\\sin^{-1}(0.6)$ (M1) $=36.9^\\circ$ (A1). Use degree mode.",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q2",
+        "number": "2",
+        "prompt": "A ladder $5$ m long makes an angle of $60^\\circ$ with level ground. How high up a vertical wall does it reach? Give your answer to two decimal places.",
+        "marks": 3,
+        "solution": "$h=5\\sin60^\\circ$ (M1, M1) $=4.33$ m (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q3",
+        "number": "3",
+        "prompt": "A triangle has sides $7$ cm and $9$ cm with included angle $40^\\circ$. Find its area to two decimal places.",
+        "marks": 3,
+        "solution": "$A=\\frac12 ab\\sin C$ (M1) $=\\frac12(7)(9)\\sin40^\\circ$ (M1) $=20.25\\text{ cm}^2$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      }
+    ]
+  },
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "ZIMSEC",
+    "qualification": "O Level",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Topic exercise",
+    "externalOnly": false,
+    "_id": "drafts.pb-statistics-practice",
+    "slug": "statistics-practice",
+    "title": "Statistics & probability · topic practice",
+    "kind": "Topic questions",
+    "topics": [
+      "statistics"
+    ],
+    "description": "Make sense of the possibilities. Original questions with a separate worked solution for each.",
+    "content": "## Before you begin\n\nShow your working. Suggested marks are provisional and await client checking.\n\nUse a calculator where needed.",
+    "questions": [
+      {
+        "_key": "q1",
+        "number": "1",
+        "prompt": "The scores are $2,4,4,7,8$. Find their mean, median and mode.",
+        "marks": 3,
+        "solution": "Mean $25/5=5$ (B1). Median $4$ (B1). Mode $4$ (B1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q2",
+        "number": "2",
+        "prompt": "A bag contains $3$ red and $2$ blue counters. Two counters are drawn without replacement. Find the probability that both are red.",
+        "marks": 3,
+        "solution": "First red: $3/5$ (M1). Second red given first red: $2/4$ (M1). $P(RR)=(3/5)(2/4)=3/10$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q3",
+        "number": "3",
+        "prompt": "A fair six-sided die is rolled. Find the probability of obtaining a prime number.",
+        "marks": 2,
+        "solution": "Prime faces: $2,3,5$ (M1). Probability $3/6=1/2$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      }
+    ]
+  },
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "ZIMSEC",
+    "qualification": "A Level",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Topic exercise",
+    "externalOnly": false,
+    "_id": "drafts.pb-calculus-practice",
+    "slug": "calculus-practice",
+    "title": "Calculus & functions · topic practice",
+    "kind": "Topic questions",
+    "topics": [
+      "calculus"
+    ],
+    "description": "Explore a world of change. Original questions with a separate worked solution for each.",
+    "content": "## Before you begin\n\nShow your working. Suggested marks are provisional and await client checking.\n\nTry these questions before opening the worked solutions.",
+    "questions": [
+      {
+        "_key": "q1",
+        "number": "1",
+        "prompt": "Differentiate $y=2x^3-5x^2+4x-7$ with respect to $x$.",
+        "marks": 3,
+        "solution": "Apply the power rule to each term: $\\frac{dy}{dx}=6x^2-10x+4$. Award B1 for each nonzero term correctly differentiated; constant differentiates to zero.",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q2",
+        "number": "2",
+        "prompt": "Find the stationary points of $y=x^3-3x$ and determine their nature.",
+        "marks": 5,
+        "solution": "$y^\\prime=3x^2-3$ (B1). Set $y^\\prime=0$ to get $x=\\pm1$ (M1). Points $(-1,2)$ and $(1,-2)$ (A1). $y^{\\prime\\prime}=6x$ (M1): negative at $-1$ gives a local maximum, positive at $1$ gives a local minimum (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q3",
+        "number": "3",
+        "prompt": "Evaluate $\\int_0^2 (3x^2+1)\\,dx$.",
+        "marks": 3,
+        "solution": "Antiderivative $x^3+x$ (M1). Evaluate $[x^3+x]_0^2$ (M1) $=10$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      }
+    ]
+  },
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "ZIMSEC",
+    "qualification": "O Level",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Revision notes",
+    "externalOnly": false,
+    "_id": "drafts.pb-algebra-essential-notes",
+    "slug": "algebra-essential-notes",
+    "title": "Algebra, one step at a time",
+    "kind": "Revision notes",
+    "topics": [
+      "algebra"
+    ],
+    "description": "A concise guide to equations, factorisation and checking your work.",
+    "content": "## The idea\n\nAn equation says that two expressions have the same value. Keep it balanced: whatever you do to one side, do to the other.\n\n## Linear equations\n\nFor $3x+7=22$, subtract $7$ and divide by $3$:\n\n$$3x=15 \\qquad x=5$$\n\nCheck by substitution: $3(5)+7=22$.\n\n## Factorising quadratics\n\nWhen the coefficient of $x^2$ is $1$, look for two numbers whose sum is the coefficient of $x$ and whose product is the constant.\n\n$$x^2+5x+6=(x+2)(x+3)$$\n\nIf $(x+2)(x+3)=0$, at least one factor is zero. So $x=-2$ or $x=-3$.\n\n## A common slip\n\nFrom $x^2=9$, both $x=3$ and $x=-3$ are possible. Do not lose the negative root.\n\n## Check your understanding\n\nSolve $4x-9=11$. Then factorise $x^2+7x+12$.\n\nAnswers: $x=5$; $(x+3)(x+4)$.\n",
+    "questions": []
+  },
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "ZIMSEC",
+    "qualification": "A Level",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Revision notes",
+    "externalOnly": false,
+    "_id": "drafts.pb-calculus-essential-notes",
+    "slug": "calculus-essential-notes",
+    "title": "A first look at differentiation",
+    "kind": "Revision notes",
+    "topics": [
+      "calculus"
+    ],
+    "description": "From gradients to the power rule, with a worked example.",
+    "content": "## Rate of change\n\nThe derivative measures the instantaneous gradient of a curve. For $y=x^n$, the power rule is:\n\n$$\\frac{dy}{dx}=nx^{n-1}$$\n\nThis formula applies wherever the function and derivative are defined.\n\n## Worked example\n\nIf $y=3x^4-2x+5$ then:\n\n$$\\frac{dy}{dx}=12x^3-2$$\n\nAt $x=1$, the gradient is $10$.\n\n## Stationary points\n\nSet $dy/dx=0$ to find candidates. A positive second derivative indicates a local minimum, a negative second derivative indicates a local maximum. A zero second derivative is inconclusive.\n\n## Try it\n\nDifferentiate $5x^3+2x^2-9$. Answer: $15x^2+4x$.\n",
+    "questions": []
+  },
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "ZIMSEC",
+    "qualification": "O Level",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Practice 01",
+    "externalOnly": false,
+    "_id": "drafts.pb-o-level-mathematics-practice-01",
+    "slug": "o-level-mathematics-practice-01",
+    "title": "Mathematics · original practice 01",
+    "kind": "Practice paper",
+    "topics": [
+      "algebra",
+      "number",
+      "geometry"
+    ],
+    "description": "An eight-question, 23-mark mini paper covering algebra, number and geometry.",
+    "content": "## Paper Baobab Original Practice Paper\n\n**O Level mathematics skills · syllabus alignment pending**\n\nSuggested time: 40 minutes. Total: 23 marks. Answer every question. Show all working. This is an original mini paper, not a complete official exam-format paper.\n\nAI-assisted draft awaiting client review.",
+    "questions": [
+      {
+        "_key": "q1",
+        "number": "1",
+        "prompt": "Solve $3x+7=22$.",
+        "marks": 2,
+        "solution": "Subtract $7$: $3x=15$ (M1). Divide by $3$: $x=5$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q2",
+        "number": "2",
+        "prompt": "Factorise $x^2+5x+6$ and hence solve $x^2+5x+6=0$.",
+        "marks": 3,
+        "solution": "Two numbers with sum $5$ and product $6$ are $2$ and $3$. Thus $(x+2)(x+3)$ (M1, A1), so $x=-2$ or $x=-3$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q3",
+        "number": "3",
+        "prompt": "Solve the simultaneous equations $2x+y=11$ and $x-y=1$.",
+        "marks": 3,
+        "solution": "Add the equations: $3x=12$ (M1), hence $x=4$ (A1). Substitute into $x-y=1$: $y=3$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q4",
+        "number": "4",
+        "prompt": "A rectangle has width $x$ cm and length $(x+3)$ cm. Its area is $40\\text{ cm}^2$. Find its dimensions.",
+        "marks": 4,
+        "solution": "$x(x+3)=40$ (M1), so $x^2+3x-40=0$ and $(x+8)(x-5)=0$ (M1). Reject $x=-8$ because length is positive (A1). Width $5$ cm, length $8$ cm (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q5",
+        "number": "5",
+        "prompt": "Write $0.375$ as a fraction in its simplest form.",
+        "marks": 2,
+        "solution": "$0.375=375/1000$ (M1). Divide numerator and denominator by $125$ to obtain $3/8$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q6",
+        "number": "6",
+        "prompt": "A bag costs $\\$48$ after a $20\\%$ discount. Find the original price.",
+        "marks": 3,
+        "solution": "The sale price is $80\\%$ of the original (M1). Original price $48/0.8=\\$60$ (M1, A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q7",
+        "number": "7",
+        "prompt": "A right-angled triangle has perpendicular sides $6$ cm and $8$ cm. Find its hypotenuse.\n\n![Right-angled triangle. Perpendicular sides 6 cm and 8 cm; hypotenuse c. Not drawn to scale.](/diagrams/right-triangle.png)",
+        "marks": 3,
+        "solution": "$c^2=6^2+8^2=100$ (M1, M1). Thus $c=10$ cm (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q8",
+        "number": "8",
+        "prompt": "The interior angles of a triangle are $x$, $2x$ and $3x$. Find all three angles.",
+        "marks": 3,
+        "solution": "$6x=180^\\circ$ (M1), so $x=30^\\circ$ (A1). Angles are $30^\\circ$, $60^\\circ$, $90^\\circ$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      }
+    ]
+  },
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "ZIMSEC",
+    "qualification": "O Level",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Practice 01",
+    "externalOnly": false,
+    "_id": "drafts.pb-o-level-practice-01-marking-guide",
+    "slug": "o-level-practice-01-marking-guide",
+    "title": "Practice 01 · independent marking guide",
+    "kind": "Marking guide",
+    "topics": [
+      "algebra",
+      "number",
+      "geometry"
+    ],
+    "description": "Suggested method and accuracy marks for the original mini paper.",
+    "content": "## Question 1 · 2 marks\n\nSubtract $7$: $3x=15$ (M1). Divide by $3$: $x=5$ (A1).\n\n## Question 2 · 3 marks\n\nTwo numbers with sum $5$ and product $6$ are $2$ and $3$. Thus $(x+2)(x+3)$ (M1, A1), so $x=-2$ or $x=-3$ (A1).\n\n## Question 3 · 3 marks\n\nAdd the equations: $3x=12$ (M1), hence $x=4$ (A1). Substitute into $x-y=1$: $y=3$ (A1).\n\n## Question 4 · 4 marks\n\n$x(x+3)=40$ (M1), so $x^2+3x-40=0$ and $(x+8)(x-5)=0$ (M1). Reject $x=-8$ because length is positive (A1). Width $5$ cm, length $8$ cm (A1).\n\n## Question 5 · 2 marks\n\n$0.375=375/1000$ (M1). Divide numerator and denominator by $125$ to obtain $3/8$ (A1).\n\n## Question 6 · 3 marks\n\nThe sale price is $80\\%$ of the original (M1). Original price $48/0.8=\\$60$ (M1, A1).\n\n## Question 7 · 3 marks\n\n$c^2=6^2+8^2=100$ (M1, M1). Thus $c=10$ cm (A1).\n\n## Question 8 · 3 marks\n\n$6x=180^\\circ$ (M1), so $x=30^\\circ$ (A1). Angles are $30^\\circ$, $60^\\circ$, $90^\\circ$ (A1).",
+    "questions": [],
+    "relatedSlug": "o-level-mathematics-practice-01"
+  },
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "ZIMSEC",
+    "qualification": "O Level",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Worked example",
+    "externalOnly": false,
+    "_id": "drafts.pb-quadratics-worked-solutions",
+    "slug": "quadratics-worked-solutions",
+    "title": "Quadratics, worked through",
+    "kind": "Worked solutions",
+    "topics": [
+      "algebra"
+    ],
+    "description": "A step-by-step path from a quadratic equation to two roots.",
+    "content": "## Solve $2x^2-7x+3=0$\n\nMultiply the leading coefficient and constant: $2\\times3=6$.\n\nFind numbers that multiply to $6$ and sum to $-7$: $-6$ and $-1$.\n\nSplit the middle term and group:\n\n$$2x^2-6x-x+3=0$$\n\n$$2x(x-3)-(x-3)=0$$\n\n$$(2x-1)(x-3)=0$$\n\nSo $x=\\frac12$ or $x=3$.\n\n## Check\n\nFor $x=3$: $18-21+3=0$. For $x=\\frac12$: $\\frac12-\\frac72+3=0$.\n\n## Suggested marking\n\nSplitting/grouping: M1. Correct factors: A1. Both roots: A1. These are independent suggested marks, not an official marking scheme.\n",
+    "questions": []
+  },
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "Cambridge",
+    "qualification": "IGCSE",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Topic exercise",
+    "externalOnly": false,
+    "_id": "drafts.pb-igcse-algebra-practice",
+    "slug": "igcse-algebra-practice",
+    "title": "Algebra · IGCSE practice",
+    "kind": "Topic questions",
+    "topics": [
+      "algebra"
+    ],
+    "description": "Original skills practice; exact syllabus alignment and level suitability await client review.",
+    "content": "## Original practice\n\nAttempt each question, then compare your method with the suggested solution. This draft does not assert full qualification coverage.",
+    "questions": [
+      {
+        "_key": "q1",
+        "number": "1",
+        "prompt": "Solve $3x+7=22$.",
+        "marks": 2,
+        "solution": "Subtract $7$: $3x=15$ (M1). Divide by $3$: $x=5$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q2",
+        "number": "2",
+        "prompt": "Factorise $x^2+5x+6$ and hence solve $x^2+5x+6=0$.",
+        "marks": 3,
+        "solution": "Two numbers with sum $5$ and product $6$ are $2$ and $3$. Thus $(x+2)(x+3)$ (M1, A1), so $x=-2$ or $x=-3$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q3",
+        "number": "3",
+        "prompt": "Solve the simultaneous equations $2x+y=11$ and $x-y=1$.",
+        "marks": 3,
+        "solution": "Add the equations: $3x=12$ (M1), hence $x=4$ (A1). Substitute into $x-y=1$: $y=3$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q4",
+        "number": "4",
+        "prompt": "A rectangle has width $x$ cm and length $(x+3)$ cm. Its area is $40\\text{ cm}^2$. Find its dimensions.",
+        "marks": 4,
+        "solution": "$x(x+3)=40$ (M1), so $x^2+3x-40=0$ and $(x+8)(x-5)=0$ (M1). Reject $x=-8$ because length is positive (A1). Width $5$ cm, length $8$ cm (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      }
+    ]
+  },
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "Cambridge",
+    "qualification": "A Level",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Topic exercise",
+    "externalOnly": false,
+    "_id": "drafts.pb-a-level-calculus-practice",
+    "slug": "a-level-calculus-practice",
+    "title": "Calculus · A Level practice",
+    "kind": "Topic questions",
+    "topics": [
+      "calculus"
+    ],
+    "description": "Original skills practice; exact syllabus alignment and level suitability await client review.",
+    "content": "## Original practice\n\nAttempt each question, then compare your method with the suggested solution. This draft does not assert full qualification coverage.",
+    "questions": [
+      {
+        "_key": "q1",
+        "number": "1",
+        "prompt": "Differentiate $y=2x^3-5x^2+4x-7$ with respect to $x$.",
+        "marks": 3,
+        "solution": "Apply the power rule to each term: $\\frac{dy}{dx}=6x^2-10x+4$. Award B1 for each nonzero term correctly differentiated; constant differentiates to zero.",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q2",
+        "number": "2",
+        "prompt": "Find the stationary points of $y=x^3-3x$ and determine their nature.",
+        "marks": 5,
+        "solution": "$y^\\prime=3x^2-3$ (B1). Set $y^\\prime=0$ to get $x=\\pm1$ (M1). Points $(-1,2)$ and $(1,-2)$ (A1). $y^{\\prime\\prime}=6x$ (M1): negative at $-1$ gives a local maximum, positive at $1$ gives a local minimum (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q3",
+        "number": "3",
+        "prompt": "Evaluate $\\int_0^2 (3x^2+1)\\,dx$.",
+        "marks": 3,
+        "solution": "Antiderivative $x^3+x$ (M1). Evaluate $[x^3+x]_0^2$ (M1) $=10$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      }
+    ]
+  },
+  {
+    "_type": "resource",
+    "subject": "Mathematics",
+    "board": "DBE",
+    "qualification": "NSC Grade 12",
+    "syllabus": "Mapping pending",
+    "origin": "original",
+    "rights": "own",
+    "reviewState": "draft",
+    "checks": {},
+    "attribution": "Paper Baobab. AI-assisted original draft; awaiting client review.",
+    "year": 2026,
+    "session": "Practice",
+    "component": "Topic exercise",
+    "externalOnly": false,
+    "_id": "drafts.pb-matric-number-practice",
+    "slug": "matric-number-practice",
+    "title": "Number skills · matric warm-up",
+    "kind": "Topic questions",
+    "topics": [
+      "number"
+    ],
+    "description": "Original skills practice; exact syllabus alignment and level suitability await client review.",
+    "content": "## Original practice\n\nAttempt each question, then compare your method with the suggested solution. This draft does not assert full qualification coverage.",
+    "questions": [
+      {
+        "_key": "q1",
+        "number": "1",
+        "prompt": "Write $0.375$ as a fraction in its simplest form.",
+        "marks": 2,
+        "solution": "$0.375=375/1000$ (M1). Divide numerator and denominator by $125$ to obtain $3/8$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q2",
+        "number": "2",
+        "prompt": "A bag costs $\\$48$ after a $20\\%$ discount. Find the original price.",
+        "marks": 3,
+        "solution": "The sale price is $80\\%$ of the original (M1). Original price $48/0.8=\\$60$ (M1, A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q3",
+        "number": "3",
+        "prompt": "Share $540$ in the ratio $2:3:4$.",
+        "marks": 3,
+        "solution": "Total parts $2+3+4=9$ (M1). One part is $60$ (M1). Shares: $120$, $180$, $240$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      },
+      {
+        "_key": "q4",
+        "number": "4",
+        "prompt": "A population of $8000$ increases by $5\\%$ each year. Find the population after two years.",
+        "marks": 3,
+        "solution": "Use compound growth: $8000(1.05)^2$ (M1, M1) $=8820$ (A1).",
+        "subparts": [],
+        "sourceReference": "Paper Baobab original; AI-assisted draft"
+      }
+    ]
+  }
+]

@@ -1,0 +1,10 @@
+node_modules/
+.cache/
+.sanity/
+public/
+dist/
+
+.env
+.env.*
+!.env.example
+!**/.env.example

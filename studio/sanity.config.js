@@ -16,6 +16,13 @@ export default defineConfig({
   title: "Paper Baobab · Collection editor",
   projectId,
   dataset: process.env.SANITY_STUDIO_DATASET || "production",
+  tools: [
+    {
+      name: "bulk-import",
+      title: "Bulk import & digitise",
+      component: BulkImport,
+    },
+  ],
   plugins: [
     structureTool({
       structure: (S) =>
@@ -54,11 +61,6 @@ export default defineConfig({
             ])
           : S.document(),
     }),
-    {
-      name: "bulk-import",
-      title: "Bulk import & digitise",
-      component: BulkImport,
-    },
   ],
   schema: { types: schemaTypes },
   document: {

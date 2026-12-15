@@ -1,83 +1,109 @@
-"""Optional: regenerate printable draft PDFs from content/drafts.json.
-Requires reportlab, matplotlib, pillow. Bundled PDFs need no Python to use.
+"""Optional local regeneration of clean student PDFs. Never overwrites preserved uploads.
+Requires reportlab, matplotlib and pillow. Prebuilt PDFs are included in the update.
+Editorial status remains in Sanity; these PDFs do not claim approval or official status.
 """
 from pathlib import Path
-import hashlib, html, io, json, re, tempfile
+import hashlib, html, json, re, tempfile
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_LEFT
-from reportlab.lib.utils import ImageReader
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, KeepTogether, PageBreak, Image as PDFImage
+from reportlab.platypus import BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer, KeepTogether, NextPageTemplate, PageBreak, Image as PDFImage, Table, TableStyle
 from matplotlib.mathtext import math_to_image
+from matplotlib.font_manager import FontProperties
 from PIL import Image
 root=Path(__file__).resolve().parent.parent
-out=root/'content/downloads';out.mkdir(exist_ok=True)
-# Use an available open font; standard Helvetica remains a portable fallback.
-font_paths=[Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'),Path('/Library/Fonts/Arial.ttf')]
-font='Helvetica'
-for path in font_paths:
- if path.exists():
-  pdfmetrics.registerFont(TTFont('PaperSans',str(path)));font='PaperSans';break
-styles=getSampleStyleSheet()
-for name in ['Normal','BodyText','Heading1','Heading2','Heading3','Title']:
- styles[name].fontName=font
-styles.add(ParagraphStyle(name='PBBody',fontName=font,fontSize=10,leading=19,spaceAfter=12,textColor=colors.HexColor('#343047')))
-styles.add(ParagraphStyle(name='PBMeta',fontName=font,fontSize=8,leading=13,textColor=colors.HexColor('#81728e'),spaceAfter=15))
-styles['Title'].fontSize=25;styles['Title'].leading=33;styles['Title'].spaceAfter=19
-styles['Heading2'].fontSize=14;styles['Heading2'].leading=24;styles['Heading2'].spaceBefore=20
-cache=Path(tempfile.mkdtemp(prefix='pb-formula-'));failures=[]
-def markup(text):
- parts=re.split(r'(\$\$.*?\$\$|(?<!\\)\$(?:\\.|[^$])*?(?<!\\)\$)',text,flags=re.S)
+out=root/'content/printables';out.mkdir(exist_ok=True)
+ink=colors.HexColor('#242235');purple=colors.HexColor('#5126b6');muted=colors.HexColor('#625b72')
+font='Times-Roman';bold='Times-Bold';italic='Times-Italic'
+for name,filename in [('PaperSerif','DejaVuSerif.ttf'),('PaperSerifBold','DejaVuSerif-Bold.ttf'),('PaperSerifItalic','DejaVuSerif-Italic.ttf')]:
+ path=Path('/usr/share/fonts/truetype/dejavu')/filename
+ if path.exists():pdfmetrics.registerFont(TTFont(name,str(path)))
+if 'PaperSerif' in pdfmetrics.getRegisteredFontNames():font='PaperSerif';bold='PaperSerifBold'
+styles={
+ 'body':ParagraphStyle('Body',fontName=font,fontSize=11,leading=17,textColor=ink,spaceAfter=10),
+ 'small':ParagraphStyle('Small',fontName='Helvetica',fontSize=8,leading=12,textColor=muted,spaceAfter=8),
+ 'h2':ParagraphStyle('H2',fontName=bold,fontSize=13,leading=18,textColor=purple,spaceBefore=12,spaceAfter=9),
+ 'title':ParagraphStyle('Title',fontName=bold,fontSize=21,leading=25,textColor=ink),
+}
+cache=Path(tempfile.mkdtemp(prefix='pb-student-math-'));failures=[]
+PAGE_W,PAGE_H=595.28,841.89;LEFT=42;GAP=25;FULL=PAGE_W-2*LEFT;COL=(FULL-GAP)/2
+
+def markup(text, max_width=COL):
  result=[]
- for part in parts:
+ for part in re.split(r'(\$\$.*?\$\$|(?<!\\)\$(?:\\.|[^$])*?(?<!\\)\$)',text,flags=re.S):
   if part.startswith('$') and part.endswith('$'):
    formula=part.strip('$').strip().replace('\\text{','\\mathrm{')
    formula=re.sub(r'\\frac\s*([0-9])\s*([0-9])',r'\\frac{\1}{\2}',formula)
-   key=hashlib.sha256(formula.encode()).hexdigest()[:18];dest=cache/(key+'.png')
+   dest=cache/(hashlib.sha256(formula.encode()).hexdigest()[:18]+'.png')
    try:
-    if not dest.exists():math_to_image('$'+formula+'$',dest,dpi=170,color='#343047')
-    with Image.open(dest) as im:w,h=im.size
-    width=w*72/170;height=h*72/170
-    factor=min(1,440/max(width,1))
+    if not dest.exists():math_to_image('$'+formula+'$',dest,dpi=200,color='#242235',prop=FontProperties(family='DejaVu Serif',size=11))
+    with Image.open(dest) as image:w,h=image.size
+    width=w*72/200;height=h*72/200;factor=min(1,(max_width-3)/max(width,1))
     result.append(f'<img src="{dest}" width="{width*factor:.2f}" height="{height*factor:.2f}" valign="-3"/>')
-   except Exception:
-    failures.append(formula);result.append(html.escape(formula))
+   except Exception as error:failures.append((formula,str(error)));result.append(html.escape(formula))
   else:result.append(html.escape(part).replace('\n','<br/>'))
- text=''.join(result)
- text=re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',text)
- return text
+ text=''.join(result);return re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',text)
 
-def md(text,story):
+def md(text, story, width=COL):
  for block in re.split(r'\n\s*\n',text.strip()):
   if not block.strip():continue
   diagram=re.fullmatch(r'!\[[^\]]*\]\((/diagrams/[^)]+)\)',block.strip())
   if diagram:
    image=root/'web/static'/diagram[1].lstrip('/')
-   story.append(PDFImage(str(image),width=300,height=181));continue
-  if block.startswith('## '):story.append(Paragraph(markup(block[3:]),styles['Heading2']))
-  elif block.startswith('# '):story.append(Paragraph(markup(block[2:]),styles['Heading1']))
-  else:story.append(Paragraph(markup(block),styles['PBBody']))
+   with Image.open(image) as im:w,h=im.size
+   size=min(width,w*72/150);story.append(PDFImage(str(image),width=size,height=size*h/w));story.append(Spacer(1,10));continue
+  if block.startswith('## '):story.append(Paragraph(markup(block[3:],width),styles['h2']))
+  elif block.startswith('# '):story.append(Paragraph(markup(block[2:],width),styles['h2']))
+  else:story.append(Paragraph(markup(block,width),styles['body']))
 
-def decorate(c,doc):
- c.saveState();w,h=doc.pagesize
- c.setFillColor(colors.HexColor('#6239b5'));c.rect(0,h-13,w,13,fill=1,stroke=0)
- c.setFont(font,9);c.drawString(45,h-39,'PAPER BAOBAB  /  ORIGINAL COLLECTION')
- c.setFont(font,7);c.setFillColor(colors.HexColor('#9277a2'));c.drawString(45,29,'DRAFT - AWAITING CLIENT REVIEW  |  Not an official examination paper')
- c.drawRightString(w-45,29,str(doc.page));c.restoreState()
-for r in json.loads((root/'content/drafts.json').read_text()):
- story=[Paragraph(html.escape(r['title']),styles['Title']),Paragraph(html.escape(r['board']+' / '+r['qualification']+' / Mathematics'),styles['PBMeta']),Paragraph('AI-assisted original draft. Mathematical correctness, marking and syllabus alignment require client approval.',styles['PBMeta'])]
- md(r['content'],story)
+def signature(resource):
+ return json.dumps({k:resource[k] for k in ['title','board','qualification','subject','content','questions']},ensure_ascii=False,separators=(',',':'))
+
+manifest={}
+sources=json.loads((root/'content/drafts.json').read_text())
+for resource in sources:
+ r=resource;has_questions=bool(r['questions']);width=COL if has_questions else FULL
+ title=Paragraph(html.escape(r['title']),styles['title']);_,title_h=title.wrap(FULL,150)
+ first_top=PAGE_H-93-title_h
+ def decorate(canvas,doc,first=False,r=r,title=title,title_h=title_h):
+  canvas.saveState();canvas.setFillColor(purple);canvas.setFont('Helvetica-Bold',8);canvas.drawString(LEFT,PAGE_H-31,'PAPER BAOBAB ORIGINAL')
+  canvas.setFillColor(muted);canvas.setFont('Helvetica',8);canvas.drawRightString(PAGE_W-LEFT,PAGE_H-31,r['board']+' / '+r['qualification']+' / '+r['subject'])
+  canvas.setStrokeColor(colors.HexColor('#c9bfdc'));canvas.line(LEFT,PAGE_H-42,PAGE_W-LEFT,PAGE_H-42)
+  if first:
+   title.drawOn(canvas,LEFT,PAGE_H-55-title_h);canvas.setFont('Helvetica',8);canvas.setFillColor(muted);canvas.drawString(LEFT,PAGE_H-72-title_h,r['kind']+'  |  Independent practice material')
+  canvas.setStrokeColor(colors.HexColor('#ddd8e5'));canvas.line(LEFT,38,PAGE_W-LEFT,38)
+  canvas.setFillColor(muted);canvas.setFont('Helvetica',7);canvas.drawString(LEFT,25,'Paper Baobab Original  |  Mathematics');canvas.drawRightString(PAGE_W-LEFT,25,str(doc.page));canvas.restoreState()
+ def frames(top,columns):
+  return [Frame(LEFT+i*(COL+GAP),48,COL if columns else FULL,top-48,id='column'+str(i),leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0) for i in range(2 if columns else 1)]
+ doc=BaseDocTemplate(str(out/(r['slug']+'.pdf')),pagesize=(PAGE_W,PAGE_H),title=r['title'],author='Paper Baobab',subject='Paper Baobab Original Mathematics')
+ doc.addPageTemplates([
+  PageTemplate(id='first',frames=frames(first_top,False),onPage=lambda c,d:decorate(c,d,True),autoNextPageTemplate='questions'),
+  PageTemplate(id='questions',frames=frames(PAGE_H-58,False),onPage=decorate),
+  PageTemplate(id='solutions',frames=frames(PAGE_H-58,False),onPage=decorate),
+ ])
+ story=[];md(r.get('content',''),story,FULL)
+ question_story=[]
  for q in r['questions']:
-  story.append(Paragraph('Question '+q['number']+'  ['+str(q['marks'])+' marks]',styles['Heading2']))
-  md(q['prompt'],story);story.append(Spacer(1,32))
- if r['questions'] and r['kind']!='Practice paper':
-  story.append(PageBreak());story.append(Paragraph('Suggested worked solutions',styles['Title']))
+  heading=Table([[Paragraph(html.escape(q['number']),ParagraphStyle('Number',fontName=bold,fontSize=18,leading=23,textColor=ink)),Paragraph('['+str(q['marks'])+']',styles['small'])]],colWidths=[width-30,30])
+  heading.setStyle(TableStyle([('LINEBELOW',(0,0),(-1,-1),.5,colors.HexColor('#aaa0ba')),('LEFTPADDING',(0,0),(-1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0),('BOTTOMPADDING',(0,0),(-1,-1),5),('ALIGN',(-1,0),(-1,0),'RIGHT')]))
+  prompt=[];md(q['prompt'],prompt,width)
+  question_story.append([Spacer(1,10),heading,Spacer(1,8)]+prompt+[Spacer(1,22)])
+ if question_story:
+  weights=[sum(item.wrap(COL,1000)[1] for item in block) for block in question_story]
+  cuts=range(1,len(weights)) if len(weights)>1 else [1]
+  split=min(cuts,key=lambda i:abs(sum(weights[:i])-sum(weights[i:])))
+  left=[item for block in question_story[:split] for item in block];right=[item for block in question_story[split:] for item in block]
+  spread=Table([[left,'',right]],colWidths=[COL,GAP,COL],hAlign='LEFT',splitInRow=1)
+  spread.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0),('TOPPADDING',(0,0),(-1,-1),0),('BOTTOMPADDING',(0,0),(-1,-1),0)]))
+  story.append(spread)
+ if has_questions and r['kind']!='Practice paper':
+  story.extend([NextPageTemplate('solutions'),PageBreak(),Paragraph('Worked solutions',styles['title']),Spacer(1,20)])
   for q in r['questions']:
-   story.append(Paragraph('Question '+q['number'],styles['Heading2']));md(q['solution'],story)
- story.append(Spacer(1,25));story.append(Paragraph(html.escape(r['attribution']),styles['PBMeta']))
- doc=SimpleDocTemplate(str(out/(r['slug']+'.pdf')),leftMargin=45,rightMargin=45,topMargin=65,bottomMargin=50,title=r['title'],author='Paper Baobab')
- doc.build(story,onFirstPage=decorate,onLaterPages=decorate)
-print('Generated',len(list(out.glob('*.pdf'))),'draft PDFs. Formula fallbacks:',len(set(failures)))
-if failures:print('\n'.join(sorted(set(failures))))
+   story.append(Paragraph('Question '+q['number'],styles['h2']));md(q['solution'],story,FULL)
+ doc.build(story)
+ pdf=(out/(r['slug']+'.pdf')).read_bytes();manifest[r['slug']]={'pdfSha256':hashlib.sha256(pdf).hexdigest(),'sourceSha256':hashlib.sha256(signature(r).encode()).hexdigest()}
+if failures:raise RuntimeError('Mathematics rendering failed; no clean edition should be imported: '+repr(failures))
+(out/'sources.json').write_text(json.dumps(sources,ensure_ascii=False,indent=2)+'\n')
+(out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+print('Generated',len(manifest),'clean student PDFs. Preserved uploads were not changed.')

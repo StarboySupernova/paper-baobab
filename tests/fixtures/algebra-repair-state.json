@@ -1,0 +1,267 @@
+{
+  "draft": {
+    "_id": "drafts.pb-upload-a1b6e488457239de6f50e9c9e33bdeab",
+    "_type": "resource",
+    "title": "algebra practice",
+    "slug": {
+      "_type": "slug",
+      "current": "pb-upload-a1b6e488457239de6f50e9c9e33bdeab"
+    },
+    "description": "algebra practice paper\n",
+    "kind": "Topic questions",
+    "origin": "original",
+    "board": "ZIMSEC",
+    "qualification": "O Level",
+    "subject": "Mathematics",
+    "syllabus": "Mapping pending",
+    "year": 2026,
+    "component": "paper 1",
+    "topics": [
+      "algebra",
+      "geometry"
+    ],
+    "content": "## Before you begin\n\nShow your working. Suggested marks are provisional and await client checking.\n\nTry these questions before opening the worked solutions.",
+    "questions": [
+      {
+        "_key": "q1",
+        "_type": "question",
+        "marks": 2,
+        "number": "1",
+        "prompt": "Solve $3x+7=22$.",
+        "solution": "Subtract $7$: $3x=15$ (M1). Divide by $3$: $x=5$ (A1).",
+        "sourcePaper": {
+          "_ref": "pb-upload-a1b6e488457239de6f50e9c9e33bdeab",
+          "_type": "reference",
+          "_weak": true
+        },
+        "sourceReference": "Paper Baobab original; AI-assisted draft",
+        "subparts": []
+      },
+      {
+        "_key": "q2",
+        "_type": "question",
+        "marks": 3,
+        "number": "2",
+        "prompt": "Factorise $x^2+5x+6$ and hence solve $x^2+5x+6=0$.",
+        "solution": "Two numbers with sum $5$ and product $6$ are $2$ and $3$. Thus $(x+2)(x+3)$ (M1, A1), so $x=-2$ or $x=-3$ (A1).",
+        "sourcePaper": {
+          "_ref": "pb-upload-a1b6e488457239de6f50e9c9e33bdeab",
+          "_type": "reference",
+          "_weak": true
+        },
+        "sourceReference": "Paper Baobab original; AI-assisted draft",
+        "subparts": []
+      },
+      {
+        "_key": "q3",
+        "_type": "question",
+        "marks": 3,
+        "number": "3",
+        "prompt": "Solve the simultaneous equations $2x+y=11$ and $x-y=1$.",
+        "solution": "Add the equations: $3x=12$ (M1), hence $x=4$ (A1). Substitute into $x-y=1$: $y=3$ (A1).",
+        "sourcePaper": {
+          "_ref": "pb-upload-a1b6e488457239de6f50e9c9e33bdeab",
+          "_type": "reference",
+          "_weak": true
+        },
+        "sourceReference": "Paper Baobab original; AI-assisted draft",
+        "subparts": []
+      },
+      {
+        "_key": "q4",
+        "_type": "question",
+        "marks": 4,
+        "number": "4",
+        "prompt": "A rectangle has width $x$ cm and length $(x+3)$ cm. Its area is $40\\text{ cm}^2$. Find its dimensions.",
+        "solution": "$x(x+3)=40$ (M1), so $x^2+3x-40=0$ and $(x+8)(x-5)=0$ (M1). Reject $x=-8$ because length is positive (A1). Width $5$ cm, length $8$ cm (A1).",
+        "sourcePaper": {
+          "_ref": "pb-upload-a1b6e488457239de6f50e9c9e33bdeab",
+          "_type": "reference",
+          "_weak": true
+        },
+        "sourceReference": "Paper Baobab original; AI-assisted draft",
+        "subparts": []
+      }
+    ],
+    "original": {
+      "_type": "file",
+      "asset": {
+        "_ref": "file-31d4c32a87143ee314178446353626919e4d5e5e-pdf",
+        "_type": "reference"
+      }
+    },
+    "pageImages": [
+      {
+        "_key": "p0",
+        "_type": "image",
+        "alt": "Original page 1",
+        "asset": {
+          "_ref": "image-42e39d22a2bf8e5d38f56201e58ada63ed04d5c2-920x1300-png",
+          "_type": "reference"
+        }
+      },
+      {
+        "_key": "p1",
+        "_type": "image",
+        "alt": "Original page 2",
+        "asset": {
+          "_ref": "image-dd9293df4695a0faadec8a825262e47cc2b785b5-920x1300-png",
+          "_type": "reference"
+        }
+      }
+    ],
+    "rights": "own",
+    "attribution": "Source and republication rights require verification.",
+    "reviewState": "approved",
+    "checks": {
+      "balance": true,
+      "diagrams": true,
+      "difficulty": true,
+      "marking": true,
+      "mathematics": true,
+      "rights": true,
+      "syllabus": true,
+      "wording": true
+    },
+    "_rev": "fixture-draft-revision",
+    "reviewedBy": "Fixture administrator",
+    "reviewNotes": "Keep this editor note",
+    "reviewedAt": "2026-12-12T00:00:00Z"
+  },
+  "published": {
+    "_id": "pb-upload-a1b6e488457239de6f50e9c9e33bdeab",
+    "_type": "resource",
+    "title": "algebra practice",
+    "slug": {
+      "_type": "slug",
+      "current": "pb-upload-a1b6e488457239de6f50e9c9e33bdeab"
+    },
+    "description": "algebra practice paper\n",
+    "kind": "Topic questions",
+    "origin": "original",
+    "board": "ZIMSEC",
+    "qualification": "O Level",
+    "subject": "Mathematics",
+    "syllabus": "Mapping pending",
+    "year": 2026,
+    "component": "paper 1",
+    "topics": [
+      "algebra",
+      "geometry"
+    ],
+    "content": "PAPER BAOBAB / ORIGINAL COLLECTION\nAlgebra & equations · topic practice\nZIMSEC / O Level / Mathematics\nAI-assisted original draft. Mathematical correctness, marking and syllabus alignment require client approval.\nBefore you begin\nShow your working. Suggested marks are provisional and await client checking.\nTry these questions before opening the worked solutions.",
+    "questions": [
+      {
+        "_key": "q1",
+        "_type": "question",
+        "number": "1",
+        "prompt": "[2 marks]\nSolve .",
+        "sourcePage": 1,
+        "sourcePaper": {
+          "_ref": "pb-upload-a1b6e488457239de6f50e9c9e33bdeab",
+          "_type": "reference",
+          "_weak": true
+        },
+        "sourceReference": "algebra-practice.pdf",
+        "subparts": [],
+        "topicSuggestions": []
+      },
+      {
+        "_key": "q2",
+        "_type": "question",
+        "number": "2",
+        "prompt": "[3 marks]\nFactorise and hence solve .",
+        "sourcePage": 1,
+        "sourcePaper": {
+          "_ref": "pb-upload-a1b6e488457239de6f50e9c9e33bdeab",
+          "_type": "reference",
+          "_weak": true
+        },
+        "sourceReference": "algebra-practice.pdf",
+        "subparts": [],
+        "topicSuggestions": [
+          "algebra"
+        ]
+      },
+      {
+        "_key": "q3",
+        "_type": "question",
+        "number": "3",
+        "prompt": "[3 marks]\nSolve the simultaneous equations and .",
+        "sourcePage": 1,
+        "sourcePaper": {
+          "_ref": "pb-upload-a1b6e488457239de6f50e9c9e33bdeab",
+          "_type": "reference",
+          "_weak": true
+        },
+        "sourceReference": "algebra-practice.pdf",
+        "subparts": [],
+        "topicSuggestions": [
+          "algebra"
+        ]
+      },
+      {
+        "_key": "q4",
+        "_type": "question",
+        "number": "4",
+        "prompt": "[4 marks]\nA rectangle has width cm and length cm. Its area is . Find its dimensions.\nDRAFT - AWAITING CLIENT REVIEW | Not an official examination paper 1\nPAPER BAOBAB / ORIGINAL COLLECTION\nSuggested worked solutions\nQuestion 1\nSubtract : (M1). Divide by : (A1).\nQuestion 2\nTwo numbers with sum and product are and . Thus (M1, A1), so or\n(A1).\nQuestion 3\nAdd the equations: (M1), hence (A1). Substitute into : (A1).\nQuestion 4\n(M1), so and (M1). Reject because length is\npositive (A1). Width cm, length cm (A1).\nPaper Baobab. AI-assisted original draft; awaiting client review.\nDRAFT - AWAITING CLIENT REVIEW | Not an official examination paper 2",
+        "sourcePage": 1,
+        "sourcePaper": {
+          "_ref": "pb-upload-a1b6e488457239de6f50e9c9e33bdeab",
+          "_type": "reference",
+          "_weak": true
+        },
+        "sourceReference": "algebra-practice.pdf",
+        "subparts": [],
+        "topicSuggestions": [
+          "algebra",
+          "geometry"
+        ]
+      }
+    ],
+    "original": {
+      "_type": "file",
+      "asset": {
+        "_ref": "file-31d4c32a87143ee314178446353626919e4d5e5e-pdf",
+        "_type": "reference"
+      }
+    },
+    "pageImages": [
+      {
+        "_key": "p0",
+        "_type": "image",
+        "alt": "Original page 1",
+        "asset": {
+          "_ref": "image-42e39d22a2bf8e5d38f56201e58ada63ed04d5c2-920x1300-png",
+          "_type": "reference"
+        }
+      },
+      {
+        "_key": "p1",
+        "_type": "image",
+        "alt": "Original page 2",
+        "asset": {
+          "_ref": "image-dd9293df4695a0faadec8a825262e47cc2b785b5-920x1300-png",
+          "_type": "reference"
+        }
+      }
+    ],
+    "rights": "own",
+    "attribution": "Source and republication rights require verification.",
+    "reviewState": "approved",
+    "checks": {
+      "balance": true,
+      "diagrams": true,
+      "difficulty": true,
+      "marking": true,
+      "mathematics": true,
+      "rights": true,
+      "syllabus": true,
+      "wording": true
+    },
+    "_rev": "fixture-published-revision",
+    "reviewedBy": "Fixture administrator",
+    "reviewNotes": "Keep this editor note",
+    "reviewedAt": "2026-12-12T00:00:00Z"
+  }
+}

@@ -1,6 +1,17 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { isLocalHostname } from "../../../shared/site-url.mjs";
 import { Layout, PageIntro, Icon, HeadTags } from "../components/UI";
 export default function Admin({ pageContext: p }) {
+  const [studioUrl, setStudioUrl] = useState(p.studioUrl || "/studio/");
+  useEffect(() => {
+    setStudioUrl(
+      p.studioUrl ||
+        (isLocalHostname(window.location.hostname) &&
+        window.location.port === "3000"
+          ? "http://localhost:3333"
+          : "/studio/"),
+    );
+  }, [p.studioUrl]);
   return (
     <Layout demo={p.demo}>
       <div className="container page-body">
@@ -19,23 +30,14 @@ export default function Admin({ pageContext: p }) {
             editor can change or publish content. Students can browse and
             download without signing in.
           </p>
-          {p.studioUrl ? (
-            <a
-              className="button"
-              href={p.studioUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Open the editing workspace
-            </a>
-          ) : (
-            <div className="notice-box">
-              The editing workspace needs a new Sanity project and your client’s
-              invited account. Setup instructions are included with the runnable
-              project. Once configured, run <code>npm run studio</code> and sign
-              in.
-            </div>
-          )}
+          <a
+            className="button"
+            href={studioUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open the editing workspace
+          </a>
           <p>
             Bulk upload → extract → correct alongside the original → review →
             publish. Extraction never publishes automatically.

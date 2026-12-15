@@ -1,3 +1,5 @@
+import { isValidYear } from "./year.mjs";
+
 export const checks = [
   "mathematics",
   "syllabus",
@@ -35,6 +37,9 @@ export function snapshot(doc) {
     "licenseUrl",
     "externalOnly",
   ];
+  // Keep snapshots of existing resources valid; new PDF fields are reviewed when present.
+  for (const field of ["printable", "printablePages"])
+    if (doc[field] != null) keys.push(field);
   const clean = (value) =>
     Array.isArray(value)
       ? value.map(clean)
@@ -59,6 +64,7 @@ export function canPublish(doc) {
     doc.reviewSnapshot !== snapshot(doc)
   )
     return false;
+  if (!isValidYear(doc.year)) return false;
   if (!["original", "specimen", "past-paper"].includes(doc.origin))
     return false;
   if (
@@ -78,6 +84,8 @@ export function canPublish(doc) {
     (!doc.externalOnly ||
       !doc.sourceUrl ||
       doc.original ||
+      doc.printable ||
+      doc.printablePages?.length ||
       doc.content ||
       doc.questions?.length)
   )

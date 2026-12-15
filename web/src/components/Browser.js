@@ -12,7 +12,13 @@ const fields = [
   ["kind", "Resource type"],
   ["topic", "Topic"],
 ];
-export default function Browser({ resources, topics, demo, initial = {} }) {
+const EMPTY_FILTERS = Object.freeze({});
+export default function Browser({
+  resources,
+  topics,
+  demo,
+  initial = EMPTY_FILTERS,
+}) {
   const [filters, setFilters] = useState(initial);
   const [page, setPage] = useState(1);
   const [advanced, setAdvanced] = useState(false);
@@ -25,7 +31,7 @@ export default function Browser({ resources, topics, demo, initial = {} }) {
     read();
     window.addEventListener("popstate", read);
     return () => window.removeEventListener("popstate", read);
-  }, []);
+  }, [initial]);
   function update(key, value) {
     const next = { ...filters, [key]: value };
     setFilters(next);

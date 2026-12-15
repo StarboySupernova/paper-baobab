@@ -1,3 +1,5 @@
+import { questionText, getTranscriptionIssues } from "./reader.mjs";
+
 export function normalizeMathpix(text) {
   return text
     .replace(/\\pagebreak\b/g, "\f")
@@ -52,9 +54,22 @@ export function structureText(text, source = "Uploaded original") {
     current = null,
     preamble = [];
   let page = 1;
+  let separateSolutions = false;
   for (const raw of lines) {
     if (raw.includes("\f")) page += (raw.match(/\f/g) || []).length;
     const line = raw.replace(/\f/g, "").trimEnd();
+    if (
+      questions.length &&
+      /^\s*(?:suggested\s+)?worked solutions\s*$/i.test(line.trim())
+    )
+      separateSolutions = true;
+    if (separateSolutions) continue;
+    if (
+      /^\s*DRAFT\s*[-–]\s*AWAITING\b|^\s*PAPER BAOBAB\s*\/\s*ORIGINAL COLLECTION\s*$/i.test(
+        line,
+      )
+    )
+      continue;
     const match = line.match(/^\s*(?:Question\s+)?(\d{1,2})[.)]?\s+(.+)$/i);
     if (match && Number(match[1]) === questions.length + 1) {
       current = {
@@ -82,11 +97,13 @@ export function structureText(text, source = "Uploaded original") {
     } else preamble.push(line);
   }
   for (const q of questions) {
-    const marks = q.prompt.match(/\[(\d{1,2})\]\s*$/);
-    if (marks) q.marks = Number(marks[1]);
+    const parsed = questionText(q.prompt);
+    q.prompt = parsed.text;
+    if (parsed.marks !== undefined) q.marks = parsed.marks;
     for (const s of q.subparts) {
-      const m = s.prompt.match(/\[(\d{1,2})\]\s*$/);
-      if (m) s.marks = Number(m[1]);
+      const parsedPart = questionText(s.prompt);
+      s.prompt = parsedPart.text;
+      if (parsedPart.marks !== undefined) s.marks = parsedPart.marks;
     }
     if (
       q.marks === undefined &&
@@ -103,6 +120,19 @@ export function structureText(text, source = "Uploaded original") {
     questions,
     warnings: [
       "Automatic boundaries, subparts, page references and mark recognition are suggestions. Check every line against the original.",
+      ...(separateSolutions
+        ? [
+            "A separate worked-solutions section was kept in the processing job's raw text. Match it to questions manually or import structured content.",
+          ]
+        : []),
+      ...getTranscriptionIssues({ questions }).map(
+        (issue) =>
+          "Question " +
+          issue.question +
+          ": " +
+          issue.message +
+          " The free text layer may omit equations stored as images.",
+      ),
       ...(!questions.length
         ? [
             "No reliable sequential question boundaries found. Full text retained for manual structuring.",

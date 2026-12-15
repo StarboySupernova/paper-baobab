@@ -18,7 +18,7 @@ export default function Topics({ pageContext: p }) {
               key={t.slug}
               topic={t}
               count={
-                p.resources.filter((r) => r.topics.includes(t.slug)).length
+                p.resources.filter((r) => (r.topics || []).includes(t.slug)).length
               }
             />
           ))}

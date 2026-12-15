@@ -15,7 +15,7 @@ export default function Topic({ pageContext: p }) {
         </PageIntro>
         <Browser
           {...p}
-          resources={p.resources.filter((r) => r.topics.includes(p.topic.slug))}
+          resources={p.resources.filter((r) => (r.topics || []).includes(p.topic.slug))}
         />
       </div>
     </Layout>

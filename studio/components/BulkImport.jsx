@@ -224,7 +224,7 @@ export default function BulkImport() {
       <h1>Bulk import & digitise</h1>
       <p>
         Preserve originals, extract into editable questions, then send for
-        client review. Uploading alone does not digitise a document. Nothing
+        admin review. Uploading alone does not digitise a document. Nothing
         here publishes a resource.
       </p>
       <div
@@ -249,7 +249,7 @@ export default function BulkImport() {
           value={provider}
           onChange={(e) => setProvider(e.target.value)}
         >
-          <option value="local">Free · text PDF (Poppler worker)</option>
+          <option value="local">Free · text PDF (project-local worker)</option>
           <option value="mathpix">Math-aware scans · Mathpix (paid)</option>
         </select>
       </label>

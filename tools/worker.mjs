@@ -1,16 +1,13 @@
+import { terminalTitle } from "./terminal.mjs";
+terminalTitle("Worker");
+import { openPdf, assertUsableText } from "../shared/pdf-local.mjs";
 import { processMathpix } from "../shared/mathpix.mjs";
 import { createClient } from "@sanity/client";
-import { mkdtemp, readFile, writeFile, readdir, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import {
   structureText,
   suggestMetadata,
   normalizeMathpix,
 } from "../shared/extract.mjs";
-const exec = promisify(execFile);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const projectId = process.env.SANITY_PROJECT_ID,
   dataset = process.env.SANITY_DATASET || "production";
@@ -80,7 +77,7 @@ async function persistMathpixImages(text) {
   return text;
 }
 async function processJob(job) {
-  let folder;
+  let localPdf;
   let claimed = false;
   try {
     await client
@@ -116,64 +113,38 @@ async function processJob(job) {
       throw Error("Original exceeds 25 MB. Split it before importing.");
     if (!bytes.subarray(0, 1024).toString().includes("%PDF-"))
       throw Error("Uploaded asset is not a valid PDF.");
-    folder = await mkdtemp(path.join(tmpdir(), "paper-baobab-"));
-    const pdf = path.join(folder, "original.pdf");
-    await writeFile(pdf, bytes);
-    let info;
-    try {
-      info = await exec("pdfinfo", [pdf], {
-        timeout: 30000,
-        maxBuffer: 1024 * 1024,
-      });
-    } catch {
-      throw Error(
-        "Poppler is missing or cannot read this PDF. Install poppler (macOS) / poppler-utils (Linux), or remove PDF encryption.",
-      );
-    }
-    const pages = Number(info.stdout.match(/^Pages:\s*(\d+)/m)?.[1]);
-    if (!pages || pages > 80)
-      throw Error(
-        "Expected 1–80 readable PDF pages. Split larger documents before importing.",
-      );
-    // Page images preserve diagrams without relying on expiring OCR links.
-    await exec(
-      "pdftoppm",
-      ["-png", "-scale-to", "1300", pdf, path.join(folder, "page")],
-      { timeout: 240000, maxBuffer: 1024 * 1024 },
-    );
+    localPdf = await openPdf(bytes, { maxPages: 80 });
     const pageImages = [];
-    for (const name of (await readdir(folder))
-      .filter((n) => /^page-\d+\.png$/.test(n))
-      .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]))) {
-      const image = await client.assets.upload(
-        "image",
-        await readFile(path.join(folder, name)),
-        { filename: job.filename + "-" + name },
-      );
+    const localTextPages = [];
+    for (let pageNumber = 1; pageNumber <= localPdf.numPages; pageNumber++) {
+      if (job.provider !== "mathpix") {
+        localTextPages.push(await localPdf.getPageText(pageNumber));
+      }
+      const png = await localPdf.renderPage(pageNumber, { maxDimension: 1300 });
+      const image = await client.assets.upload("image", png, {
+        filename: job.filename + "-page-" + pageNumber + ".png",
+      });
       pageImages.push({
         _type: "image",
-        _key: "p" + pageImages.length,
+        _key: "p" + (pageNumber - 1),
         asset: { _type: "reference", _ref: image._id },
-        alt: "Original page " + (pageImages.length + 1),
+        alt: "Original page " + pageNumber,
       });
       await client
         .patch(job._id)
-        .set({ leaseUntil: new Date(Date.now() + 600000).toISOString() })
+        .set({
+          message:
+            "Preserved page " + pageNumber + " of " + localPdf.numPages + ".",
+          leaseUntil: new Date(Date.now() + 600000).toISOString(),
+        })
         .commit();
     }
     let text;
     if (job.provider === "mathpix")
       text = await persistMathpixImages(await mathpix(job, asset.url));
     else {
-      const result = await exec("pdftotext", ["-layout", pdf, "-"], {
-        timeout: 90000,
-        maxBuffer: 8 * 1024 * 1024,
-      });
-      text = result.stdout;
-      if (text.replace(/\s/g, "").length < 80)
-        throw Error(
-          "No usable text layer found. This appears to be a scan; use the optional Mathpix path after cost approval, or import manually corrected structured JSON.",
-        );
+      text = localTextPages.join("\f\n");
+      assertUsableText(text);
     }
     if (text.length > 500000)
       throw Error(
@@ -193,7 +164,10 @@ async function processJob(job) {
       .ifRevisionId(draft._rev)
       .set({
         ...meta,
-        content: structured.content,
+        content: structured.questions.length ? "" : structured.content,
+        extractedIntroduction: structured.questions.length
+          ? structured.content
+          : "",
         questions: structured.questions.map((q) => ({
           ...q,
           sourcePaper: { _type: "reference", _ref: resourceId, _weak: true },
@@ -223,7 +197,7 @@ async function processJob(job) {
   } catch (e) {
     if (claimed) {
       const blocked =
-        /disabled|credentials|uncertain|reconcile|missing|Poppler/i.test(
+        /disabled|credentials|uncertain|reconcile|missing|PDF packages|Node.js/i.test(
           e.message,
         );
       await client
@@ -238,7 +212,7 @@ async function processJob(job) {
       console.error(job.filename + ": " + e.message);
     } else console.log("Job was claimed or changed elsewhere; skipped.");
   } finally {
-    if (folder) await rm(folder, { recursive: true, force: true });
+    if (localPdf) await localPdf.destroy().catch(() => {});
   }
 }
 let stop = false;
@@ -246,7 +220,7 @@ process.on("SIGINT", () => {
   stop = true;
 });
 console.log(
-  "Paper Baobab extraction worker. Paid OCR " +
+  "Paper Baobab extraction worker. PDF engine: project-local PDF.js. Paid OCR " +
     (process.env.ALLOW_PAID_OCR === "true"
       ? "enabled by configuration"
       : "OFF") +

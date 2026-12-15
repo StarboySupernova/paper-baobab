@@ -1,8 +1,18 @@
+import { terminalTitle } from "./terminal.mjs";
+terminalTitle("Website");
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadEnvFile } from "node:process";
+// Resolve from this file so the root .env is loaded before choosing a mode.
+// Variables already supplied by the shell take precedence.
+try {
+  loadEnvFile(new URL("../.env", import.meta.url));
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
 const args = process.argv.slice(2);
 const get = (flag, fallback) => {
   const i = args.indexOf(flag);
@@ -46,6 +56,20 @@ if (process.env.PAPER_BAOBAB_STATIC_PREVIEW === "true") {
     console.log("Paper Baobab static preview ready"),
   );
 } else {
+  const contentMode = process.env.CONTENT_MODE || "demo";
+  if (!["demo", "production"].includes(contentMode)) {
+    console.error(
+      "CONTENT_MODE must be demo or production. Check your shell and root .env.",
+    );
+    process.exit(1);
+  }
+  console.log(
+    "Paper Baobab development. CONTENT_MODE=" +
+      contentMode +
+      (contentMode === "demo"
+        ? " (bundled drafts for review)."
+        : " (published Sanity resources)."),
+  );
   const child = spawn(
     process.execPath,
     [
@@ -59,7 +83,7 @@ if (process.env.PAPER_BAOBAB_STATIC_PREVIEW === "true") {
     {
       cwd: new URL("../web", import.meta.url),
       stdio: "inherit",
-      env: { ...process.env, CONTENT_MODE: process.env.CONTENT_MODE || "demo" },
+      env: { ...process.env, CONTENT_MODE: contentMode },
     },
   );
   child.on("exit", (code) => process.exit(code || 0));

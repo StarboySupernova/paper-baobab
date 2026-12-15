@@ -1,4 +1,6 @@
 import { defineType, defineField } from "sanity";
+import YearInput from "../components/YearInput.jsx";
+import { isAdministrator } from "../../shared/studio-access.mjs";
 const list = (name, title, options, extra = {}) =>
   defineField({
     name,
@@ -69,6 +71,11 @@ const question = defineType({
       type: "array",
       of: [{ type: "string" }],
     },
+    text("approach", "Method / approach (optional, Markdown + LaTeX)"),
+    text(
+      "teachingNote",
+      "Exam tip / teaching note (optional, Markdown + LaTeX)",
+    ),
   ],
   preview: {
     select: { title: "number", subtitle: "prompt" },
@@ -96,7 +103,7 @@ const resource = defineType({
     { name: "metadata", title: "Metadata", default: true },
     { name: "content", title: "Structured content" },
     { name: "source", title: "Original & rights" },
-    { name: "review", title: "Client review" },
+    { name: "review", title: "Admin review" },
   ],
   initialValue: {
     reviewState: "draft",
@@ -167,8 +174,12 @@ const resource = defineType({
     },
     {
       name: "year",
+      title: "Examination / publication year",
       type: "number",
       group: "metadata",
+      components: { input: YearInput },
+      description:
+        "Optional for undated resources. Select a full four-digit year.",
       validation: (R) => R.integer().min(1900).max(2100),
     },
     str("session", "Examination session", { group: "metadata" }),
@@ -199,13 +210,35 @@ const resource = defineType({
     },
     {
       name: "original",
-      title: "Preserved original / printable document",
+      title: "Preserved uploaded source",
       type: "file",
       options: { accept: ".pdf", storeOriginalFilename: true },
       group: "source",
       description:
         "Sanity asset URLs are publicly accessible, including files attached to drafts.",
     },
+    {
+      name: "printable",
+      title: "Student printable PDF",
+      type: "file",
+      options: { accept: ".pdf" },
+      group: "source",
+      description:
+        "The clean student edition. Changing this file requires approval of the new revision. The uploaded source is retained separately.",
+    },
+    {
+      name: "printablePages",
+      title: "Student PDF page images",
+      type: "array",
+      of: [{ type: "image" }],
+      group: "source",
+    },
+    text("extractedIntroduction", "Extracted front matter (source text)", {
+      group: "source",
+      readOnly: true,
+      description:
+        "Preserved for correction. Copy any student-facing instructions into Reading content; check them against the original PDF.",
+    }),
     {
       name: "pageImages",
       title: "Original page images (diagram fallback)",
@@ -247,16 +280,17 @@ const resource = defineType({
       "Workflow stage",
       [
         { title: "Draft", value: "draft" },
-        { title: "Awaiting client review", value: "review" },
+        { title: "Awaiting admin review", value: "review" },
         { title: "Approved", value: "approved" },
       ],
       { readOnly: true, group: "review" },
     ),
     {
       name: "checks",
-      title: "Client review checklist",
+      title: "Admin review checklist",
       type: "object",
       group: "review",
+      readOnly: ({ currentUser }) => !isAdministrator(currentUser),
       fields: checkNames.map((name) => ({
         name,
         title: {
@@ -285,6 +319,8 @@ const resource = defineType({
         (!doc.externalOnly ||
           !doc.sourceUrl ||
           doc.original ||
+          doc.printable ||
+          doc.printablePages?.length ||
           doc.content ||
           doc.questions?.length)
       )
@@ -390,7 +426,24 @@ const taxonomy = (name) =>
       { name: "sourceUrl", type: "url" },
     ],
   });
+const websiteSettings = defineType({
+  name: "websiteSettings",
+  title: "Website settings",
+  type: "document",
+  fields: [
+    {
+      name: "websiteUrl",
+      title: "Main student website address",
+      type: "url",
+      description:
+        "Only needed if Studio is hosted separately. Studio served at /studio/ automatically uses its current website domain.",
+      validation: (R) => R.uri({ scheme: ["https"] }),
+      readOnly: ({ currentUser }) => !isAdministrator(currentUser),
+    },
+  ],
+});
 export const schemaTypes = [
+  websiteSettings,
   resource,
   question,
   subpart,

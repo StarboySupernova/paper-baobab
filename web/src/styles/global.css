@@ -1383,6 +1383,10 @@ select {
 }
 .subpart > .math-content {
   flex: 1;
+  min-width: 0;
+}
+.solution.subpart-solution {
+  margin: 10px 0 18px;
 }
 .subpart > span {
   font-size: 0.75rem;

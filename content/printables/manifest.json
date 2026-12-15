@@ -1,0 +1,58 @@
+{
+  "algebra-practice": {
+    "pdfSha256": "ee0f6fd9c78bcff68874a17dc3afddedcef32187b14a5105dfc330571cc3adc6",
+    "sourceSha256": "fe5d5db7aae458da779b9aeb6c66cbf24c8229cd990a56ca93124feef8b1ccbc"
+  },
+  "number-practice": {
+    "pdfSha256": "0a39290de0082b1b052833f2958b4f96f41c266914a6e73788f2753eb8223952",
+    "sourceSha256": "8dd016ce6b19784813eb6e6fc471af7136d8a857356742ccde8b13867224600d"
+  },
+  "geometry-practice": {
+    "pdfSha256": "3522c9e1b35fae7471dbaf0b0b73e6e15cf533a697cf92217e73a8b216625e0c",
+    "sourceSha256": "13b0ec8554c26c7efbbfe382df206662771c29519d92c83c52d0880aa8e11ba1"
+  },
+  "trigonometry-practice": {
+    "pdfSha256": "77a53f03b9b3adb8ed44acafda836a98155a624edb89a9684785b5fadeb9deed",
+    "sourceSha256": "da4d2c5541296f305821138b5fac20c92aaa1effbf797448ae2225ec8b0e863b"
+  },
+  "statistics-practice": {
+    "pdfSha256": "32ad0d685c13dab1c560c85168be2a57abdbdde81e9e48642a96b1adf902f82c",
+    "sourceSha256": "6f096fcc2bfe76a473bb942bae028bc37bd5ab3f3b40a3f4b06f08705eb33e68"
+  },
+  "calculus-practice": {
+    "pdfSha256": "134729643bd83440ae5edc233732cf26b1910930eb218629ab9c80c581224cea",
+    "sourceSha256": "4a08792fffd02dd61d88987eeb62188e75aa0a37b4f7239ba70c648dcf000f16"
+  },
+  "algebra-essential-notes": {
+    "pdfSha256": "2c5eb71280f29d3aa3b2bc61378a437f1d0b95387a19c535632ba4c22a7bc0f4",
+    "sourceSha256": "9cf8166947198c5bbff4b7a4e4e88c3cfc571343f17c9143f40e5bf49ebf6e66"
+  },
+  "calculus-essential-notes": {
+    "pdfSha256": "82f4d2518b6bd61e6279f96dcb8200d9c6d7dfdf0d8894adcee034f5360927d5",
+    "sourceSha256": "2f1d65ae3282eb1692baa2b0299e654c5c6a9bed2e6dce65e8a95c7cae7867b4"
+  },
+  "o-level-mathematics-practice-01": {
+    "pdfSha256": "e8abf107b0ad7010c741f504300c2e62da04ada05cbb3b8968a4c625bc175673",
+    "sourceSha256": "a5a0c8d1f0a6d5048d93da93912b1d644a2430316dd71d3245aac2d4cec2a5d9"
+  },
+  "o-level-practice-01-marking-guide": {
+    "pdfSha256": "656ab186272202f76279b5700547c26925389067a120254fba8c38510b8b87ed",
+    "sourceSha256": "6b598c666406b710af58268409af8b47978d44f728b546301f1928ef080f3d60"
+  },
+  "quadratics-worked-solutions": {
+    "pdfSha256": "2f2f6f860eb1b55ebc67b095df542e8a0fdf16e900249d382f99fe6608276eb8",
+    "sourceSha256": "0f98c22293ba1ec2ca87b0a235e6e04048d4cfb98027d99a066d0e33dc7b4687"
+  },
+  "igcse-algebra-practice": {
+    "pdfSha256": "15915cd8c013ac3719676ba7bc54e34ecb3340bebc4ec7570682a37437acfd66",
+    "sourceSha256": "548dd3279e6a2c50c890a4db42dbe4712429ea730087cc28ac4a8b021ee73078"
+  },
+  "a-level-calculus-practice": {
+    "pdfSha256": "05bcf9b241d06737f5f4b8bf772087ef467e3c5bda05220ecd1697b66c4c0d5c",
+    "sourceSha256": "1940d1d133525a13d5dac3e840796dc04acb8cd16b17aa6b7c24d5fb76bedf16"
+  },
+  "matric-number-practice": {
+    "pdfSha256": "1f3620d3b4848566856f0f69b79ffac4fdbeacb96ed1890e90593dac1b8cf2b6",
+    "sourceSha256": "90ef4b72bcc382e15438d117206b7abe6b7f2c1e82aed327e52718cea2d4d61c"
+  }
+}

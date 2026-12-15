@@ -1,64 +1,165 @@
+import { getTranscriptionIssues } from "../../shared/reader.mjs";
+import { useWebsiteUrl } from "./useWebsiteUrl.js";
+import { useRef, useState } from "react";
+import { useToast } from "@sanity/ui";
 import { useClient, useCurrentUser } from "sanity";
-import { canPublish, checks, snapshot } from "../../shared/review.mjs";
+import { canPublish } from "../../shared/review.mjs";
+import { isAdministrator } from "../../shared/studio-access.mjs";
+import { getPublishedResourceUrl } from "../../shared/published-link.mjs";
+import {
+  requestAdminReview,
+  approveAdminReview,
+  canApproveAdminReview,
+  getAdminReviewIssues,
+} from "../../shared/admin-review.mjs";
+function reviewError(error) {
+  return error.statusCode === 409
+    ? "This draft changed while saving. Wait for edits to finish syncing, then try again."
+    : error.message ||
+        "The request failed. Check your connection and editing permissions, then retry.";
+}
 export function RequestReview(props) {
   const client = useClient({ apiVersion: "2026-12-01" });
-  const doc = props.draft || props.published;
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
+  const doc = props.draft;
+  if (!doc || canPublish(doc)) return null;
+  const awaiting = doc.reviewState === "review";
+  const syncing = props.transactionSyncLock?.enabled;
   return {
-    label: "Send for client review",
-    disabled: !doc,
+    label: awaiting
+      ? "Awaiting admin review"
+      : busy
+        ? "Sending for review…"
+        : "Send for admin review",
+    disabled: awaiting || busy || Boolean(syncing),
+    title: awaiting
+      ? "Already in the review queue. Open Admin review, complete the checks, then approve this revision."
+      : syncing
+        ? "Wait for your edits to finish saving."
+        : "Move this draft to Awaiting admin review. This updates the queue; it does not send an email.",
     onHandle: async () => {
-      await client
-        .patch(doc._id)
-        .ifRevisionId(doc._rev)
-        .set({ reviewState: "review" })
-        .unset(["reviewSnapshot", "reviewedBy", "reviewedAt"])
-        .commit();
-      props.onComplete();
+      if (awaiting || syncing || pending.current) return;
+      pending.current = true;
+      setBusy(true);
+      try {
+        await requestAdminReview(client, doc);
+        toast.push({
+          status: "success",
+          title: "Sent for admin review",
+          description:
+            "The draft is in Awaiting admin review. An administrator can check and approve it in Studio.",
+        });
+      } catch (error) {
+        toast.push({
+          status: "error",
+          title: "Could not send for review",
+          description: reviewError(error),
+        });
+      } finally {
+        pending.current = false;
+        setBusy(false);
+        props.onComplete?.();
+      }
     },
   };
 }
 export function Approve(props) {
   const client = useClient({ apiVersion: "2026-12-01" });
   const user = useCurrentUser();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
   const doc = props.draft;
-  const ready =
-    doc &&
-    doc.reviewState === "review" &&
-    checks.every((k) => doc.checks?.[k]) &&
-    ["own", "ccby", "permission", "link-only"].includes(doc.rights);
+  if (!doc || doc.reviewState !== "review") return null;
+  const reviewer = user?.name || user?.email || user?.id;
+  const admin = isAdministrator(user);
+  const ready = admin && canApproveAdminReview(doc, reviewer);
+  const issues = getAdminReviewIssues(doc);
+  const syncing = props.transactionSyncLock?.enabled;
   return {
-    label: "Approve this revision",
-    disabled: !ready,
-    title: ready
-      ? "Record the signed-in client’s approval"
-      : "Complete every review check, confirm rights and send for review first.",
+    label: busy ? "Recording approval…" : "Approve this revision",
+    disabled: !ready || busy || Boolean(syncing),
+    title: !admin
+      ? "Only a project Administrator can approve this revision."
+      : syncing
+        ? "Wait for your edits to finish saving."
+        : ready
+          ? "Record the signed-in administrator’s approval. Publication is a separate step."
+          : issues.length
+            ? issues[0].group +
+              ": " +
+              issues[0].message +
+              " See Review readiness at the top of this form."
+            : "Sign in as the reviewer before recording approval.",
     onHandle: async () => {
-      await client
-        .patch(doc._id)
-        .ifRevisionId(doc._rev)
-        .set({
-          reviewState: "approved",
-          reviewSnapshot: snapshot(doc),
-          reviewedBy: user?.name || user?.email || user?.id,
-          reviewedAt: new Date().toISOString(),
-        })
-        .commit();
-      props.onComplete();
+      if (!ready || syncing || pending.current) return;
+      pending.current = true;
+      setBusy(true);
+      try {
+        await approveAdminReview(client, doc, reviewer);
+        toast.push({
+          status: "success",
+          title: "Revision approved",
+          description:
+            "Admin approval has been recorded. Choose Publish when this resource is ready to go live.",
+        });
+      } catch (error) {
+        toast.push({
+          status: "error",
+          title: "Could not record approval",
+          description: reviewError(error),
+        });
+      } finally {
+        pending.current = false;
+        setBusy(false);
+        props.onComplete?.();
+      }
     },
   };
 }
 export function guardedPublish(Original) {
   return function GuardedPublish(props) {
+    const user = useCurrentUser();
     const action = Original(props);
     if (!action) return action;
-    const valid = canPublish(props.draft || props.published);
+    const admin = isAdministrator(user);
+    const gaps = getTranscriptionIssues(props.draft || props.published);
+    const valid =
+      admin && !gaps.length && canPublish(props.draft || props.published);
     return {
       ...action,
       disabled: action.disabled || !valid,
-      title: valid
-        ? action.title
-        : "Client approval is missing or this content changed after approval. Review and approve this revision.",
+      title: !admin
+        ? "Only a project Administrator can publish resources."
+        : gaps.length
+          ? "Correct the detected transcription gaps before publishing this revision."
+          : valid
+            ? action.title
+            : "Admin approval is missing or this content changed after approval. Review and approve this revision.",
     };
+  };
+}
+export function OpenPublishedResource(props) {
+  const websiteUrl = useWebsiteUrl();
+  const user = useCurrentUser();
+  if (!isAdministrator(user) || !websiteUrl) return null;
+  let url;
+  try {
+    url = getPublishedResourceUrl(props.published, websiteUrl);
+  } catch {
+    return null;
+  }
+  if (!url) return null;
+  return {
+    label: "Preview student page",
+    title:
+      "Open the published website URL in a new tab. Rebuild the website after publication.",
+    onHandle: () => {
+      window.open(url, "_blank", "noopener,noreferrer");
+      props.onComplete?.();
+    },
   };
 }
 export function RetryJob(props) {

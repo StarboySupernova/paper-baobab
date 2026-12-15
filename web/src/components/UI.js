@@ -115,9 +115,7 @@ export function Layout({ children, demo = false, hero = false }) {
       {demo && (
         <div className="review-banner">
           PRIVATE REVIEW EDITION{" "}
-          <span>
-            Original content is draft material awaiting client approval.
-          </span>
+          <span>Original drafts awaiting admin review.</span>
         </div>
       )}
       <header className="site-header">
@@ -196,12 +194,26 @@ export function Layout({ children, demo = false, hero = false }) {
     </div>
   );
 }
+function MathSpan(props) {
+  const spanProps = Object.fromEntries(
+    Object.entries(props).filter(([key]) => key !== "node"),
+  );
+  if ((spanProps.className || "").split(" ").includes("katex-display"))
+    Object.assign(spanProps, {
+      tabIndex: 0,
+      role: "region",
+      "aria-label": "Mathematical expression; scroll horizontally if needed",
+    });
+  return <span {...spanProps} />;
+}
+const mathComponents = { span: MathSpan };
 export function MathText({ children }) {
   return (
     <div className="math-content">
       <ReactMarkdown
         remarkPlugins={[remarkMath]}
         rehypePlugins={[[rehypeKatex, { strict: false, throwOnError: false }]]}
+        components={mathComponents}
       >
         {String(children || "")}
       </ReactMarkdown>

@@ -26,7 +26,7 @@ exports.createPages = async ({ actions, reporter }) => {
       '*[_type=="topic" && !(_id in path("drafts.**"))]{title,description,"slug":slug.current,"color":"violet"}',
     );
     const docs = await client.fetch(
-      '*[_type=="resource" && !(_id in path("drafts.**"))]{...,"originalUrl":original.asset->url,"pageImageUrls":pageImages[].asset->url,"questionDiagrams":questions[]{number,"images":diagrams[].asset->url},"questionSourcePapers":questions[]{number,"slug":sourcePaper->slug.current,"title":sourcePaper->title}}',
+      '*[_type=="resource" && !(_id in path("drafts.**"))]{...,"originalUrl":original.asset->url,"printableUrl":printable.asset->url,"printablePageUrls":printablePages[].asset->url,"pageImageUrls":pageImages[].asset->url,"questionDiagrams":questions[]{number,"images":diagrams[].asset->url},"questionSourcePapers":questions[]{number,"slug":sourcePaper->slug.current,"title":sourcePaper->title}}',
     );
     resources = docs
       .filter(canPublish)
@@ -53,11 +53,29 @@ exports.createPages = async ({ actions, reporter }) => {
     seen.add(resource.slug);
   }
   const demo = mode === "demo";
+  if (demo) {
+    const { sourceSignature } = await import("../shared/restore-original.mjs");
+    const { createHash } = require("node:crypto");
+    const manifestPath = path.resolve(
+      __dirname,
+      "../content/printables/manifest.json",
+    );
+    const manifest = fs.existsSync(manifestPath)
+      ? JSON.parse(fs.readFileSync(manifestPath))
+      : {};
+    resources = resources.map((resource) => ({
+      ...resource,
+      demoPdfAvailable:
+        createHash("sha256").update(sourceSignature(resource)).digest("hex") ===
+        manifest[resource.slug]?.sourceSha256,
+    }));
+  }
   const cards = resources.map((r) => {
     const {
       content,
       questions,
       pageImages,
+      printablePages,
       reviewSnapshot,
       reviewNotes,
       checks,
@@ -76,6 +94,14 @@ exports.createPages = async ({ actions, reporter }) => {
     demo,
     studioUrl: process.env.STUDIO_URL || "",
   };
+  actions.createPage({
+    path: "/preview/",
+    component: path.resolve(__dirname, "src/templates/preview.js"),
+    context: {
+      resources: cards,
+      studioUrl: process.env.STUDIO_URL || "http://localhost:3333",
+    },
+  });
   for (const name of [
     "index",
     "resources",
@@ -101,15 +127,19 @@ exports.createPages = async ({ actions, reporter }) => {
       component: path.resolve(__dirname, "src/templates/topic.js"),
       context: { ...common, topic },
     });
+  fs.rmSync(path.resolve(__dirname, "public/downloads"), {
+    recursive: true,
+    force: true,
+  });
   fs.mkdirSync(path.resolve(__dirname, "public/downloads"), {
     recursive: true,
   });
-  if (demo && fs.existsSync(path.resolve(__dirname, "../content/downloads")))
-    fs.cpSync(
-      path.resolve(__dirname, "../content/downloads"),
-      path.resolve(__dirname, "public/downloads"),
-      { recursive: true },
-    );
+  if (demo && fs.existsSync(path.resolve(__dirname, "../content/printables")))
+    for (const r of resources.filter((r) => r.demoPdfAvailable))
+      fs.copyFileSync(
+        path.resolve(__dirname, "../content/printables/" + r.slug + ".pdf"),
+        path.resolve(__dirname, "public/downloads/" + r.slug + ".pdf"),
+      );
   else
     fs.rmSync(path.resolve(__dirname, "public/downloads"), {
       recursive: true,

@@ -1,5 +1,6 @@
 import { getTranscriptionIssues } from "../../shared/reader.mjs";
 import { useWebsiteUrl } from "./useWebsiteUrl.js";
+import { focusAdminReview } from "../../shared/review-workflow.mjs";
 import { useRef, useState } from "react";
 import { useToast } from "@sanity/ui";
 import { useClient, useCurrentUser } from "sanity";
@@ -26,19 +27,14 @@ export function RequestReview(props) {
   const doc = props.draft;
   if (!doc || canPublish(doc)) return null;
   const awaiting = doc.reviewState === "review";
+  if (awaiting) return null;
   const syncing = props.transactionSyncLock?.enabled;
   return {
-    label: awaiting
-      ? "Awaiting admin review"
-      : busy
-        ? "Sending for review…"
-        : "Send for admin review",
-    disabled: awaiting || busy || Boolean(syncing),
-    title: awaiting
-      ? "Already in the review queue. Open Admin review, complete the checks, then approve this revision."
-      : syncing
-        ? "Wait for your edits to finish saving."
-        : "Move this draft to Awaiting admin review. This updates the queue; it does not send an email.",
+    label: busy ? "Sending for admin review…" : "Send for admin review",
+    disabled: busy || Boolean(syncing),
+    title: syncing
+      ? "Wait for your edits to finish saving."
+      : "Move this draft to Awaiting admin review. This updates the queue; it does not send an email.",
     onHandle: async () => {
       if (awaiting || syncing || pending.current) return;
       pending.current = true;
@@ -79,8 +75,12 @@ export function Approve(props) {
   const issues = getAdminReviewIssues(doc);
   const syncing = props.transactionSyncLock?.enabled;
   return {
-    label: busy ? "Recording approval…" : "Approve this revision",
-    disabled: !ready || busy || Boolean(syncing),
+    label: busy
+      ? "Recording approval…"
+      : ready
+        ? "Approve this revision"
+        : "Review checklist",
+    disabled: !admin || busy || Boolean(syncing),
     title: !admin
       ? "Only a project Administrator can approve this revision."
       : syncing
@@ -91,10 +91,22 @@ export function Approve(props) {
             ? issues[0].group +
               ": " +
               issues[0].message +
-              " See Review readiness at the top of this form."
+              " See Review and publish at the top of this form."
             : "Sign in as the reviewer before recording approval.",
     onHandle: async () => {
-      if (!ready || syncing || pending.current) return;
+      if (!admin || syncing || pending.current) return;
+      if (!ready) {
+        const opened = focusAdminReview(doc._id);
+        toast.push({
+          status: "info",
+          title: opened ? "Continue admin review" : "Open Edit & review",
+          description: opened
+            ? "Complete the visible checklist and resolve any listed issues before approval."
+            : "Open Edit & review to see the checklist and remaining issues.",
+        });
+        props.onComplete?.();
+        return;
+      }
       pending.current = true;
       setBusy(true);
       try {

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { originalStudentCopy } from "./labels.mjs";
+import { originalStudentCopy, adminReviewCopy } from "./labels.mjs";
 import { sourceSignature } from "./restore-original.mjs";
 
 export const digest = (algorithm, bytes) =>
@@ -35,6 +35,8 @@ export function normalizeBundledOriginal(resource) {
       "Bundled seeding accepts only identified, owned Paper Baobab originals.",
     );
   const doc = structuredClone(resource);
+  if (doc.description !== undefined)
+    doc.description = adminReviewCopy(doc.description);
   doc.attribution = studentCredit(doc.attribution);
   const content = String(doc.content || "").replace(/\r\n?/g, "\n");
   const cleaned = originalStudentCopy(content);

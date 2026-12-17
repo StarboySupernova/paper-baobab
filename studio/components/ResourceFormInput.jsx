@@ -1,120 +1,263 @@
-import React from "react";
-import { Card, Stack, Text } from "@sanity/ui";
-import { useFormValue, useCurrentUser, useEditState } from "sanity";
+import React, { useEffect, useRef, useState } from "react";
+import { Stack } from "@sanity/ui";
+import {
+  useFormValue,
+  useCurrentUser,
+  useEditState,
+  useClient,
+  useSyncState,
+  useValidationStatus,
+  useDocumentOperation,
+  useDocumentOperationEvent,
+  useSetPerspective,
+  usePerspective,
+  set,
+  setIfMissing,
+  unset,
+} from "sanity";
 import { isAdministrator } from "../../shared/studio-access.mjs";
+import { getReviewWorkflow } from "../../shared/review-workflow.mjs";
+import {
+  requestAdminReview,
+  approveAdminReview,
+} from "../../shared/admin-review.mjs";
+import { adminReviewCopy } from "../../shared/labels.mjs";
 import PublishedResourceLink from "./PublishedResourceLink.jsx";
-import { getAdminReviewIssues } from "../../shared/admin-review.mjs";
-import { canPublish, checks, snapshot } from "../../shared/review.mjs";
+import ReviewWorkflow from "./ReviewWorkflow.jsx";
 
-export function ReviewReadiness({ document: doc, isPublished = false }) {
-  const issues = getAdminReviewIssues(doc);
-  const approved = canPublish(doc);
-  const checkIssues = issues.filter((issue) => issue.code.startsWith("check:"));
-  const otherIssues = issues.filter(
-    (issue) => !issue.code.startsWith("check:"),
-  );
-  const checked = checks.filter((key) => doc?.checks?.[key] === true).length;
-  const contentWarnings = approved
-    ? issues.filter((issue) => issue.code.startsWith("transcription:"))
-    : [];
-  const stale = doc?.reviewState === "approved" && !approved;
-  return (
-    <Card
-      padding={4}
-      radius={2}
-      border
-      tone={approved && !contentWarnings.length ? "positive" : "caution"}
-    >
-      <Stack space={3}>
-        <Text weight="semibold">Review readiness</Text>
-        <Text size={1}>
-          Edits save automatically. Approval records the administrator’s review
-          of this revision.
-        </Text>
-        <Text size={1} weight="semibold" aria-live="polite">
-          {contentWarnings.length
-            ? "Publication and approval are recorded, but transcription gaps were detected. Prepare a corrected draft; the current publication is retained."
-            : approved
-              ? isPublished
-                ? "Published and approved. The student website updates after a rebuild."
-                : "This draft is approved. Publish it when ready to replace the student version."
-              : stale
-                ? "This revision changed after approval. Send it for admin review again."
-                : issues.length
-                  ? issues.length + " items remain before approval."
-                  : doc?.reviewState === "review"
-                    ? "Ready for admin approval."
-                    : "Checks complete. Send this draft for admin review."}
-        </Text>
-        {contentWarnings.length > 0 && (
-          <ul>
-            {contentWarnings.map((issue) => (
-              <li key={issue.code}>{issue.message}</li>
-            ))}
-          </ul>
-        )}
-        {!approved && otherIssues.length > 0 && (
-          <ul style={{ margin: 0, paddingInlineStart: 20 }}>
-            {otherIssues.map((issue) => (
-              <li key={issue.code} style={{ marginBlock: 6 }}>
-                <Text as="span" size={1}>
-                  <strong>{issue.group}:</strong> {issue.message}
-                </Text>
-              </li>
-            ))}
-          </ul>
-        )}
-        <Text size={1}>
-          {checked} of {checks.length} review checks confirmed.
-        </Text>
-        {!approved && checkIssues.length > 0 && (
-          <details>
-            <summary style={{ cursor: "pointer" }}>
-              {checkIssues.length} confirmations needed in Admin review
-            </summary>
-            <ul style={{ paddingInlineStart: 20 }}>
-              {checkIssues.map((issue) => (
-                <li key={issue.code} style={{ marginBlock: 6 }}>
-                  <Text as="span" size={1}>
-                    {issue.message}
-                  </Text>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-      </Stack>
-    </Card>
-  );
-}
+const errorMessage = (error) =>
+  error?.statusCode === 409
+    ? "The draft changed while saving. Wait for saving to finish, then retry."
+    : error?.message ||
+      "The action failed. Check your connection and editing permissions, then retry.";
+const groups = {
+  Metadata: "metadata",
+  "Original & rights": "source",
+  "Structured content": "content",
+  "Admin review": "review",
+};
 
-function ResourceReviewPanel() {
+function ResourceReviewPanel({ input }) {
   const doc = useFormValue([]);
+  const id = doc?._id?.replace(/^drafts\./, "") || "pending";
+  const client = useClient({ apiVersion: "2026-12-01" });
   const user = useCurrentUser();
-  const { published } = useEditState(
-    doc?._id?.replace(/^drafts\./, "") || "pending",
+  const administrator = isAdministrator(user);
+  const { draft, published } = useEditState(id, "resource");
+  const { isSyncing } = useSyncState(id, "resource");
+  const { isValidating, validation = [] } = useValidationStatus(
+    draft?._id || doc?._id || id,
     "resource",
   );
-  const isPublished = Boolean(
-    published && canPublish(published) && snapshot(doc) === snapshot(published),
-  );
-  if (!isAdministrator(user)) return null;
+  const { publish } = useDocumentOperation(id, "resource");
+  const operation = useDocumentOperationEvent(id, "resource");
+  const setPerspective = useSetPerspective();
+  const perspective = usePerspective();
+  const [busy, setBusy] = useState("");
+  const [feedback, setFeedback] = useState(null);
+  const pending = useRef(false);
+  const publishing = useRef(false);
+  const previousEvent = useRef(operation);
+  const release = doc?._id?.startsWith("versions.");
+  const readOnly = Boolean(input.readOnly || release);
+  const model = getReviewWorkflow(doc, {
+    published,
+    administrator,
+    readOnly,
+    syncing: isSyncing,
+    validating: isValidating,
+    validationErrors: validation.filter((m) => m.level === "error"),
+    publishDisabled: Boolean(publish.disabled),
+  });
+  useEffect(() => {
+    if (
+      !publishing.current ||
+      operation === previousEvent.current ||
+      operation?.op !== "publish"
+    )
+      return;
+    previousEvent.current = operation;
+    publishing.current = false;
+    pending.current = false;
+    setBusy("");
+    setFeedback(
+      operation.type === "success"
+        ? {
+            stage: 3,
+            message:
+              "Published successfully. The student website will update after deployment finishes.",
+          }
+        : { error: true, message: errorMessage(operation.error) },
+    );
+  }, [operation]);
+  useEffect(() => {
+    setFeedback(null);
+    setBusy("");
+    pending.current = false;
+    publishing.current = false;
+  }, [id]);
+
+  async function run(action) {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(action);
+    setFeedback({
+      message:
+        action === "approve"
+          ? "Recording admin approval…"
+          : "Sending for admin review…",
+    });
+    try {
+      if (isSyncing || !draft?._rev)
+        throw Error("Wait for this draft to finish saving before continuing.");
+      if (action === "request") {
+        const changed = await requestAdminReview(client, draft);
+        setFeedback({
+          stage: 1,
+          message: changed
+            ? "Sent for admin review. Complete the checklist below, then approve this revision."
+            : "Already awaiting admin review. Continue with the checklist below.",
+        });
+      } else {
+        if (!model.canApprove)
+          throw Error(
+            "Complete the checklist and resolve the listed issues before approval.",
+          );
+        await approveAdminReview(
+          client,
+          draft,
+          user?.name || user?.email || user?.id,
+        );
+        setFeedback({
+          stage: 2,
+          message:
+            "Admin approval recorded. Publish this approved revision when ready.",
+        });
+      }
+    } catch (error) {
+      setFeedback({ error: true, message: errorMessage(error) });
+    } finally {
+      pending.current = false;
+      setBusy("");
+    }
+  }
+  function publishApproved() {
+    if (pending.current) return;
+    if (!model.canPublish) {
+      setFeedback({
+        error: true,
+        message:
+          "Publication is blocked. Resolve the listed issues and approve the saved revision first.",
+      });
+      return;
+    }
+    pending.current = true;
+    publishing.current = true;
+    previousEvent.current = operation;
+    setBusy("publish");
+    setFeedback({ message: "Publishing the approved revision…" });
+    try {
+      publish.execute();
+    } catch (error) {
+      publishing.current = false;
+      pending.current = false;
+      setBusy("");
+      setFeedback({ error: true, message: errorMessage(error) });
+    }
+  }
+  function check(key, value) {
+    if (!model.checksEditable || pending.current) return;
+    input.onChange([setIfMissing({}, ["checks"]), set(value, ["checks", key])]);
+    setFeedback({
+      stage: 1,
+      message: "Review confirmation updated. Changes save automatically.",
+    });
+  }
+  const legacyCopy =
+    !readOnly &&
+    administrator &&
+    doc?._id?.startsWith("drafts.") &&
+    doc.origin === "original" &&
+    doc.rights === "own" &&
+    ["description", "attribution", "content"].some(
+      (field) => adminReviewCopy(doc[field]) !== doc[field],
+    );
+  function normalizeCopy() {
+    if (!legacyCopy || pending.current || isSyncing) return;
+    const changes = ["description", "attribution", "content"]
+      .filter((field) => adminReviewCopy(doc[field]) !== doc[field])
+      .map((field) => set(adminReviewCopy(doc[field]), [field]));
+    input.onChange([
+      ...changes,
+      set({}, ["checks"]),
+      set("review", ["reviewState"]),
+      unset(["reviewSnapshot"]),
+      unset(["reviewedBy"]),
+      unset(["reviewedAt"]),
+    ]);
+    setFeedback({
+      stage: 1,
+      message:
+        "Updated to admin review wording. Check this revision before approving it.",
+    });
+  }
+  function editDraft() {
+    setPerspective("drafts");
+    input.onFieldGroupSelect?.("metadata");
+    input.onPathFocus?.(["title"]);
+    setFeedback({
+      message:
+        "Editing the draft. Changes save automatically and require admin approval before publication.",
+    });
+  }
+  const onEdit =
+    perspective.selectedPerspectiveName === "published" ||
+    (!doc?._id?.startsWith("drafts.") && !readOnly)
+      ? editDraft
+      : null;
+  if (release) return null;
   return (
     <Stack space={4}>
-      {doc?._id && !doc._id.startsWith("versions.") && (
-        <PublishedResourceLink documentId={doc._id} />
-      )}
-      <ReviewReadiness document={doc} isPublished={isPublished} />
+      <ReviewWorkflow
+        key={id}
+        model={model}
+        documentId={doc?._id}
+        administrator={administrator}
+        busy={busy || (isSyncing ? "save" : "")}
+        feedback={
+          feedback?.stage == null || feedback.stage === model.stage
+            ? feedback
+            : null
+        }
+        onRequest={() => run("request")}
+        onApprove={() => run("approve")}
+        onPublish={publishApproved}
+        onCheck={check}
+        onEdit={onEdit}
+        legacyCopy={legacyCopy}
+        onNormalize={normalizeCopy}
+        onGroup={(issue) => {
+          input.onFieldGroupSelect?.(groups[issue.group] || "metadata");
+          const path =
+            issue.path ||
+            (issue.code.startsWith("transcription:")
+              ? ["questions"]
+              : /^[a-zA-Z]+$/.test(issue.code)
+                ? [issue.code]
+                : null);
+          if (path) input.onPathFocus?.(path);
+        }}
+      />
+      {doc?._id && <PublishedResourceLink documentId={doc._id} />}
     </Stack>
   );
 }
-
 export default function ResourceFormInput(props) {
   if (props.id !== "root" || props.schemaType?.name !== "resource")
     return props.renderDefault(props);
   return (
     <Stack space={4}>
-      <ResourceReviewPanel />
+      <ResourceReviewPanel input={props} />
       {props.renderDefault(props)}
     </Stack>
   );

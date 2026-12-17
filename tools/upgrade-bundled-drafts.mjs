@@ -149,34 +149,44 @@ export async function upgradeBundledDrafts({
         throw Error(
           "The draft changed after the plan was read; rerun the dry run.",
         );
-      log("Preparing " + p.slug + " student page images…");
-      const images = await render(p.pdf);
-      if (!images.length) throw Error("No PDF page images could be prepared.");
-      const asset = await client.assets.upload("file", p.pdf, {
-        filename: p.slug + "-student.pdf",
-        contentType: "application/pdf",
-      });
-      const pages = [];
-      for (const [i, bytes] of images.entries()) {
+      let asset = { _id: p.draft.printable?.asset?._ref };
+      let pages = p.draft.printablePages;
+      if (p.needsAssets) {
+        log("Preparing " + p.slug + " student page images…");
+        const images = await render(p.pdf);
+        if (!images.length)
+          throw Error("No PDF page images could be prepared.");
+        asset = await client.assets.upload("file", p.pdf, {
+          filename: p.slug + "-student.pdf",
+          contentType: "application/pdf",
+        });
+        pages = [];
+        for (const [i, bytes] of images.entries()) {
+          log(
+            "Uploading " +
+              p.slug +
+              " page " +
+              (i + 1) +
+              " of " +
+              images.length +
+              "…",
+          );
+          const image = await client.assets.upload("image", bytes, {
+            filename: p.slug + "-student-page-" + (i + 1) + ".png",
+            contentType: "image/png",
+          });
+          pages.push({
+            _type: "image",
+            _key: "student-page-" + (i + 1),
+            asset: { _type: "reference", _ref: image._id },
+          });
+        }
+      } else
         log(
-          "Uploading " +
+          "Keeping the existing clean PDF and page images for " +
             p.slug +
-            " page " +
-            (i + 1) +
-            " of " +
-            images.length +
-            "…",
+            ". Updating review wording only.",
         );
-        const image = await client.assets.upload("image", bytes, {
-          filename: p.slug + "-student-page-" + (i + 1) + ".png",
-          contentType: "image/png",
-        });
-        pages.push({
-          _type: "image",
-          _key: "student-page-" + (i + 1),
-          asset: { _type: "reference", _ref: image._id },
-        });
-      }
       await client
         .patch(p.draft._id)
         .ifRevisionId(p.draft._rev)

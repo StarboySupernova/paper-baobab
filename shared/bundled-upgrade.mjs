@@ -99,6 +99,9 @@ export function planDraftUpgrade(prepared, documents) {
         content: normalized.content,
         questions: normalized.questions,
         attribution: normalized.attribution,
+        ...(normalized.description !== undefined
+          ? { description: normalized.description }
+          : {}),
       };
       const unchanged =
         snapshot(cleanFields) ===
@@ -106,6 +109,9 @@ export function planDraftUpgrade(prepared, documents) {
           content: draft.content,
           questions: draft.questions,
           attribution: draft.attribution,
+          ...(draft.description !== undefined
+            ? { description: draft.description }
+            : {}),
         });
       const pagesReady =
         draft.printablePages?.length > 0 &&
@@ -127,6 +133,8 @@ export function planDraftUpgrade(prepared, documents) {
         ...base,
         status: "upgrade",
         cleanFields,
+        needsAssets:
+          draft.printable?.asset?._ref !== item.printableRef || !pagesReady,
         message:
           "Attach clean PDF/pages and clean known old labels; preserve metadata and uploaded source, then request fresh admin review.",
       };

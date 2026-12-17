@@ -29,7 +29,7 @@ test("question 4 missing measurements and appended solutions are correction bloc
       {
         number: "4",
         prompt:
-          "A rectangle has width cm and length cm. Its area is . Find its dimensions. DRAFT - AWAITING CLIENT REVIEW | Not an official examination paper 1 PAPER BAOBAB / ORIGINAL COLLECTION Suggested worked solutions Question 1 Subtract : (M1).",
+          "A rectangle has width cm and length cm. Its area is . Find its dimensions. DRAFT - AWAITING admin review | Not an official examination paper 1 PAPER BAOBAB / ORIGINAL COLLECTION Suggested worked solutions Question 1 Subtract : (M1).",
       },
     ],
   };
@@ -38,7 +38,7 @@ test("question 4 missing measurements and appended solutions are correction bloc
 });
 test("a separate solutions page cannot be appended to the final question", () => {
   const result = structureText(
-    "Question 1 [2 marks] Solve $x=2$.\nDRAFT - AWAITING CLIENT REVIEW | Not an official examination paper 1\n\f\nPAPER BAOBAB / ORIGINAL COLLECTION\nSuggested worked solutions\nQuestion 1 Subtract $2$.",
+    "Question 1 [2 marks] Solve $x=2$.\nDRAFT - AWAITING admin review | Not an official examination paper 1\n\f\nPAPER BAOBAB / ORIGINAL COLLECTION\nSuggested worked solutions\nQuestion 1 Subtract $2$.",
     "fixture.pdf",
   );
   assert.equal(result.questions.length, 1);
@@ -189,6 +189,35 @@ test("all supplied clean PDFs match the structured originals and their binary ma
     assert.ok(pdf.subarray(0, 5).equals(Buffer.from("%PDF-")));
     assert.equal(hash(pdf), manifest[r.slug].pdfSha256);
     assert.equal(hash(sourceSignature(r)), manifest[r.slug].sourceSha256);
-    assert.ok(!/AI-assisted|client review/i.test(JSON.stringify(r)));
+    assertCleanPrintableContent(r);
+  }
+});
+
+
+// Match the content covered by the printable source/manifest. Descriptions and
+// internal review metadata are not printed in the supplied student PDFs.
+function assertCleanPrintableContent(resource) {
+  const { title, board, qualification, subject, content, attribution, questions } = resource;
+  assert.doesNotMatch(
+    JSON.stringify({ title, board, qualification, subject, content, attribution, questions }),
+    /AI-assisted|(?:client|admin) review/i,
+    "The student printable content must not contain legacy draft/review labels.",
+  );
+}
+
+test("printable checks allow internal review metadata but reject legacy wording in student content", () => {
+  const resource = {
+    ...source,
+    description: "Original skills practice; suitability awaits admin review.",
+    reviewNotes: "Awaiting admin review.",
+  };
+  assertCleanPrintableContent(resource);
+  for (const phrase of ["AI-assisted", "client review", "admin review"]) {
+    assert.throws(() => assertCleanPrintableContent({ ...resource, content: phrase }), { code: "ERR_ASSERTION" });
+    assert.throws(() => assertCleanPrintableContent({ ...resource, attribution: phrase }), { code: "ERR_ASSERTION" });
+    assert.throws(() => assertCleanPrintableContent({
+      ...resource,
+      questions: [{ ...resource.questions[0], prompt: phrase }],
+    }), { code: "ERR_ASSERTION" });
   }
 });

@@ -1,4 +1,13 @@
 /** Only remove the project's own legacy boilerplate, never third-party attribution. */
+export function adminReviewCopy(text) {
+  return typeof text === "string"
+    ? text.replace(
+        /\bclient (review|approval|checking)\b/gi,
+        (_match, term) => "admin " + term.toLowerCase(),
+      )
+    : text;
+}
+
 export function originalStudentCopy(text) {
   return String(text || "")
     .replace(

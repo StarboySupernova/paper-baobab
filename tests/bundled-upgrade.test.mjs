@@ -502,3 +502,59 @@ test("CLI defaults to a dry run and requires an explicit apply flag for mutation
   ])
     assert.throws(() => parseUpgradeArgs(args));
 });
+
+test("legacy description wording is corrected without re-rendering or re-uploading an already clean PDF", async () => {
+  const source = sources[1],
+    doc = structuredClone(source);
+  doc._rev = "wording-revision";
+  doc.slug = { current: source.slug };
+  doc.description =
+    "Original skills practice; alignment awaits client review. Keep my note.";
+  doc.printable = {
+    _type: "file",
+    asset: { _type: "reference", _ref: prepared[1].printableRef },
+  };
+  doc.printablePages = [
+    {
+      _type: "image",
+      _key: "keep-page",
+      asset: {
+        _type: "reference",
+        _ref: "image-" + "b".repeat(40) + "-920x1300-png",
+      },
+    },
+  ];
+  doc.reviewNotes = "Keep this admin note";
+  doc.reviewSnapshot = "old";
+  const client = fakeClient([doc]);
+  const [plan] = planDraftUpgrade([prepared[1]], [doc]);
+  assert.equal(plan.status, "upgrade");
+  assert.equal(plan.needsAssets, false);
+  await withBackup(async (backupDir) => {
+    await upgradeBundledDrafts({
+      client,
+      only: ["number-practice"],
+      apply: true,
+      backupDir,
+      log() {},
+      render() {
+        throw Error("Existing clean assets must be reused");
+      },
+    });
+  });
+  const next = client.docs.get(doc._id);
+  assert.equal(
+    next.description,
+    "Original skills practice; alignment awaits admin review. Keep my note.",
+  );
+  assert.deepEqual(next.printable, doc.printable);
+  assert.deepEqual(next.printablePages, doc.printablePages);
+  assert.deepEqual(next.questions, doc.questions);
+  assert.equal(next.reviewNotes, doc.reviewNotes);
+  assert.equal(next.reviewSnapshot, undefined);
+  assert.deepEqual(next.checks, {});
+  assert.equal(next.reviewState, "review");
+  assert.equal(client.uploads.length, 0);
+  assert.equal(client.writes.length, 1);
+  assert.equal(planDraftUpgrade([prepared[1]], [next])[0].status, "keep");
+});

@@ -18,7 +18,8 @@
     "seed": "node --env-file-if-exists=.env tools/seed.mjs",
     "test": "node --test tests/*.test.mjs",
     "install:ci": "npm install --no-audit --no-fund",
-    "repair:algebra": "node --env-file-if-exists=.env tools/restore-bundled-original.mjs --original algebra-practice"
+    "repair:algebra": "node --env-file-if-exists=.env tools/restore-bundled-original.mjs --original algebra-practice",
+    "upgrade:drafts": "node --env-file-if-exists=.env tools/upgrade-bundled-drafts.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.2.1",

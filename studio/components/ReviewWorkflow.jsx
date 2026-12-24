@@ -130,7 +130,7 @@ export default function ReviewWorkflow({
           )}
           {!onEdit && model.alreadyQueued && !model.canApprove && (
             <Button
-              text="Review checklist"
+              text={model.reviewLabel}
               onClick={startReview}
               disabled={actionDisabled}
             />
@@ -174,7 +174,10 @@ export default function ReviewWorkflow({
           >
             <Stack space={3}>
               <Heading as="h3" size={0}>
-                Admin review checklist · {model.checked} of 8 confirmed
+                <span aria-live="polite" aria-atomic="true">
+                  Admin review checklist · {model.checked} of {model.total}{" "}
+                  confirmed
+                </span>
               </Heading>
               <Text size={1}>
                 Confirm each item after checking this revision.

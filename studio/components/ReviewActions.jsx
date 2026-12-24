@@ -1,6 +1,9 @@
 import { getTranscriptionIssues } from "../../shared/reader.mjs";
 import { useWebsiteUrl } from "./useWebsiteUrl.js";
-import { focusAdminReview } from "../../shared/review-workflow.mjs";
+import {
+  focusAdminReview,
+  getReviewProgress,
+} from "../../shared/review-workflow.mjs";
 import { useRef, useState } from "react";
 import { useToast } from "@sanity/ui";
 import { useClient, useCurrentUser } from "sanity";
@@ -79,7 +82,7 @@ export function Approve(props) {
       ? "Recording approval…"
       : ready
         ? "Approve this revision"
-        : "Review checklist",
+        : getReviewProgress(doc).reviewLabel,
     disabled: !admin || busy || Boolean(syncing),
     title: !admin
       ? "Only a project Administrator can approve this revision."

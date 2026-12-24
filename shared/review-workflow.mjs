@@ -2,6 +2,19 @@ import { canPublish, checks, snapshot } from "./review.mjs";
 import { getAdminReviewIssues, reviewCheckLabels } from "./admin-review.mjs";
 
 export const workflowSteps = ["Draft", "Admin review", "Approved", "Published"];
+export function getReviewProgress(doc) {
+  const checked = checks.filter((key) => doc?.checks?.[key] === true).length;
+  const total = checks.length;
+  const remaining = total - checked;
+  return {
+    checked,
+    total,
+    remaining,
+    reviewLabel: remaining
+      ? `Reviewing checklist · ${remaining} remaining`
+      : "Checklist complete",
+  };
+}
 export function reviewPanelId(id) {
   return "pb-admin-review-" + String(id || "pending").replace(/^drafts\./, "");
 }
@@ -38,7 +51,8 @@ export function getReviewWorkflow(
     approved &&
     snapshot(doc) === snapshot(published),
   );
-  const checked = checks.filter((key) => doc?.checks?.[key] === true).length;
+  const progress = getReviewProgress(doc);
+  const { checked, total, remaining } = progress;
   const queued = doc?.reviewState === "review";
   const stale = doc?.reviewState === "approved" && !approved;
   const stage = publishedNow ? 3 : approved ? 2 : queued ? 1 : 0;
@@ -77,8 +91,10 @@ export function getReviewWorkflow(
       "This revision is approved. Publish it to update the student website.";
   else if (queued && blockers.length)
     next =
-      checked < checks.length
-        ? `Complete the ${checks.length - checked} remaining review checks and resolve any listed issues, then approve this revision.`
+      checked < total
+        ? remaining === 1
+          ? "One review check remains. Complete it and resolve any listed issues, then approve this revision."
+          : `Complete the ${remaining} remaining review checks and resolve any listed issues, then approve this revision.`
         : "Resolve the listed issues, then approve this revision.";
   else if (queued)
     next =
@@ -93,7 +109,7 @@ export function getReviewWorkflow(
     stage,
     stageLabel: workflowSteps[stage],
     next,
-    checked,
+    ...progress,
     issues: blockers,
     checkItems: checks.map((key) => ({
       key,

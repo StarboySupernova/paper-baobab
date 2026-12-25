@@ -1,3 +1,4 @@
+import { checkBatch } from "../../shared/security-policy.mjs";
 import React, { useEffect, useState } from "react";
 import { useClient } from "sanity";
 import { importStructuredResources } from "../../shared/structured-import.mjs";
@@ -41,7 +42,7 @@ export default function BulkImport() {
     setBusy(true);
     setError("");
     try {
-      if (files.length > 20) throw Error("Upload at most 20 files at a time.");
+      checkBatch(files);
       if (provider === "mathpix" && !paid)
         throw Error(
           "Approve paid OCR for this batch, or choose free local text extraction.",

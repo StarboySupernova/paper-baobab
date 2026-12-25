@@ -1,3 +1,5 @@
+import { readBounded } from "../shared/bounded-response.mjs";
+import { checkJob, checkText, checkDiagram, limits } from "../shared/security-policy.mjs";
 import { terminalTitle } from "./terminal.mjs";
 terminalTitle("Worker");
 import { openPdf, assertUsableText } from "../shared/pdf-local.mjs";
@@ -46,12 +48,16 @@ async function mathpix(job, url) {
       appId: process.env.MATHPIX_APP_ID,
       appKey: process.env.MATHPIX_APP_KEY,
     },
-    request,
+    request: async (endpoint, options) => {
+      const bytes = await readBounded(await request(endpoint, options), limits.ocr);
+      return new Response(bytes);
+    },
     patch: (values) => client.patch(job._id).set(values).commit(),
     sleep,
   });
 }
 async function persistMathpixImages(text) {
+  checkText(text);
   const urls = [
     ...new Set(
       [...text.matchAll(/!\[[^\]]*\]\((https:\/\/[^\s)]+)\)/g)].map(
@@ -59,6 +65,9 @@ async function persistMathpixImages(text) {
       ),
     ),
   ];
+  if (urls.length > 40) throw Error("Too many diagrams for automatic import.");
+  let remaining = limits.batch;
+  urls.forEach(checkDiagram);
   for (const url of urls) {
     const u = new URL(url);
     if (!["cdn.mathpix.com", "images.mathpix.com"].includes(u.hostname))
@@ -66,7 +75,8 @@ async function persistMathpixImages(text) {
         "Extracted diagram URL requires manual preservation: " + u.hostname,
       );
     const response = await request(url);
-    const bytes = Buffer.from(await response.arrayBuffer());
+    const bytes = await readBounded(response, Math.min(remaining, limits.image));
+    remaining -= bytes.length;
     if (bytes.length > 10 * 1024 * 1024)
       throw Error("Extracted diagram exceeds 10 MB. Preserve it manually.");
     const image = await client.assets.upload("image", bytes, {
@@ -97,6 +107,7 @@ async function processJob(job) {
     const draftId = "drafts." + resourceId.replace(/^drafts\./, "");
     const draft = await client.getDocument(draftId);
     if (!draft) throw Error("Original resource draft is missing.");
+    checkJob(job, draft);
     if (draft.reviewState === "approved")
       throw Error(
         "This resource is approved. Create a new extraction draft instead of overwriting reviewed content.",
@@ -108,7 +119,7 @@ async function processJob(job) {
       throw Error(
         "Original must be a file asset in this Sanity project and dataset.",
       );
-    const bytes = Buffer.from(await (await request(asset.url)).arrayBuffer());
+    const bytes = await readBounded(await request(asset.url), limits.pdf);
     if (bytes.length > 25 * 1024 * 1024)
       throw Error("Original exceeds 25 MB. Split it before importing.");
     if (!bytes.subarray(0, 1024).toString().includes("%PDF-"))
@@ -150,9 +161,9 @@ async function processJob(job) {
       throw Error(
         "Extraction exceeds the 500,000 character review limit. Split the document.",
       );
-    const rawText = text;
+    const rawText = checkText(text);
     if (job.provider === "mathpix") text = normalizeMathpix(text);
-    const structured = structureText(text, job.filename);
+    const structured = structureText(checkText(text), job.filename);
     const meta = Object.fromEntries(
       Object.entries(suggestMetadata(job.filename, text)).filter(
         ([, v]) => v !== undefined,
@@ -204,12 +215,12 @@ async function processJob(job) {
         .patch(job._id)
         .set({
           status: blocked ? "blocked" : "failed",
-          message: e.message,
+          message: blocked ? "Check worker prerequisites and reconcile paid submissions before retrying." : "Review the source, job references and processing limits.",
           finishedAt: new Date().toISOString(),
         })
         .commit()
         .catch(() => {});
-      console.error(job.filename + ": " + e.message);
+      console.error("Extraction stopped. Review job status in Studio.");
     } else console.log("Job was claimed or changed elsewhere; skipped.");
   } finally {
     if (localPdf) await localPdf.destroy().catch(() => {});
@@ -236,7 +247,7 @@ do {
       await processJob(job);
     }
   } catch (e) {
-    console.error("Queue access failed: " + e.message);
+    console.error("Queue access failed. Check worker permissions and connectivity.");
   }
   if (process.argv.includes("--once") || stop) break;
   await sleep(5000);

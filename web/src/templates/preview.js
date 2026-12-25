@@ -34,6 +34,8 @@ export default function Preview({ pageContext: p }) {
         })
       )
         return;
+      window.removeEventListener("message", receive);
+      window.history.replaceState(window.history.state, "", window.location.pathname);
       setResource(event.data.resource);
       clearTimeout(timer);
       opener.postMessage({ type: PREVIEW_ACK, token }, event.origin);
@@ -42,10 +44,13 @@ export default function Preview({ pageContext: p }) {
     for (const origin of origins)
       opener.postMessage({ type: PREVIEW_READY, token }, origin);
     const timer = setTimeout(
-      () =>
+      () => {
+        window.removeEventListener("message", receive);
+        window.history.replaceState(window.history.state, "", window.location.pathname);
         setStatus(
           "The editor has not connected. Check STUDIO_URL, return to Studio and try preview again.",
-        ),
+        );
+      },
       30000,
     );
     return () => {

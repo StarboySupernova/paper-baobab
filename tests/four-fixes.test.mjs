@@ -300,6 +300,7 @@ test("empty and wrapped JSON batches work without mutating the input", async () 
   assert.deepEqual(input, before);
 });
 
+import { checkBatch } from "../shared/security-policy.mjs";
 test("the actual Studio JSON-upload handler delegates validation and atomic import", async () => {
   const source = readFileSync(new URL("../studio/components/BulkImport.jsx", import.meta.url), "utf8");
   const prefix = source.slice(0, source.indexOf("\n  return ("))
@@ -308,9 +309,9 @@ test("the actual Studio JSON-upload handler delegates validation and atomic impo
   const client = importStore();
   let delegations = 0;
   // Exercise the component's real event logic; its JSX view is outside this offline test.
-  const component = new Function("useClient", "useState", "useEffect", "importStructuredResources", "crypto",
+  const component = new Function("checkBatch", "useClient", "useState", "useEffect", "importStructuredResources", "crypto",
     prefix + "\nreturn { upload }; }\nreturn BulkImport();")(
-      () => client, (initial) => [initial, () => {}], () => {},
+      checkBatch, () => client, (initial) => [initial, () => {}], () => {},
       async (...args) => { delegations++; return importStructuredResources(...args); }, globalThis.crypto,
     );
   const file = (rows) => ({ name: "resources.json", size: 100, text: async () => JSON.stringify(rows) });

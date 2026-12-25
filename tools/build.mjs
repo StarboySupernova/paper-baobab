@@ -1,3 +1,4 @@
+import { publicEnv, verify } from "./verify-assets.mjs";
 import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { buildWebsiteUrl } from "../shared/site-url.mjs";
@@ -29,7 +30,7 @@ const web = spawnSync(
   {
     cwd: new URL("../web/", import.meta.url),
     stdio: "inherit",
-    env: process.env,
+    env: publicEnv(process.env),
   },
 );
 if (web.error) throw web.error;
@@ -61,4 +62,5 @@ const result = spawnSync(
 );
 if (result.error) throw result.error;
 if (result.status !== 0) process.exit(result.status || 1);
-run(["tools/package-static.mjs"]);
+run(["tools/package-static.mjs"], publicEnv(process.env));
+await verify((await import("node:url")).fileURLToPath(new URL("../dist/", import.meta.url)), process.env);

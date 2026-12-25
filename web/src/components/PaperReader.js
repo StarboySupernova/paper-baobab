@@ -11,6 +11,7 @@ import {
 } from "../../../shared/reader.mjs";
 import "../styles/reader.css";
 import { originalStudentCopy } from "../../../shared/labels.mjs";
+import { studentReadingResource } from "../../../shared/resource-rights.mjs";
 
 const sourceLabel = (origin) =>
   origin === "original"
@@ -70,10 +71,11 @@ function PaperDetails({ resource: r, mobile = false }) {
 }
 
 export default function PaperReader({
-  resource: r,
+  resource,
   resources = [],
   demo = false,
 }) {
+  const r = studentReadingResource(resource);
   const questions = r.questions || [];
   const stats = readerStats(questions);
   const issues = getTranscriptionIssues(r);
@@ -82,7 +84,7 @@ export default function PaperReader({
   const pages = r.printableUrl
     ? r.printablePageUrls || []
     : r.pageImageUrls || [];
-  const pdf = demo
+  const pdf = r.externalOnly ? null : demo
     ? r.demoPdfAvailable === false
       ? null
       : "/downloads/" + r.slug + ".pdf"

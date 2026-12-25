@@ -2,6 +2,8 @@ const fs = require("fs");
 const path = require("path");
 exports.createPages = async ({ actions, reporter }) => {
   const { canPublish } = await import("../shared/review.mjs");
+  const { mergeTopics } = await import("../shared/topics.mjs");
+  const { studentReadingResource } = await import("../shared/resource-rights.mjs");
   const mode = process.env.CONTENT_MODE || "production";
   let resources = [];
   let liveTopics = [];
@@ -23,24 +25,22 @@ exports.createPages = async ({ actions, reporter }) => {
       perspective: "published",
     });
     liveTopics = await client.fetch(
-      '*[_type=="topic" && !(_id in path("drafts.**"))]{title,description,"slug":slug.current,"color":"violet"}',
+      '*[_type=="topic" && !(_id in path("drafts.**"))]{title,description,"slug":slug.current}',
     );
     const docs = await client.fetch(
       '*[_type=="resource" && !(_id in path("drafts.**"))]{...,"originalUrl":original.asset->url,"printableUrl":printable.asset->url,"printablePageUrls":printablePages[].asset->url,"pageImageUrls":pageImages[].asset->url,"questionDiagrams":questions[]{number,"images":diagrams[].asset->url},"questionSourcePapers":questions[]{number,"slug":sourcePaper->slug.current,"title":sourcePaper->title}}',
     );
     resources = docs
       .filter(canPublish)
-      .map((x) => ({ ...x, slug: x.slug?.current || x.slug }));
+      .map((x) => ({ ...studentReadingResource(x), slug: x.slug?.current || x.slug }));
   } else
     reporter.warn(
       "No Sanity project configured. Building an empty production collection; bundled drafts are excluded.",
     );
-  const topics = JSON.parse(
+  const bundledTopics = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, "../content/topics.json")),
   );
-  for (const topic of liveTopics)
-    if (topic.slug && !topics.some((t) => t.slug === topic.slug))
-      topics.push(topic);
+  const topics = mergeTopics(bundledTopics, liveTopics);
   const seen = new Set();
   for (const resource of resources) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(resource.slug))

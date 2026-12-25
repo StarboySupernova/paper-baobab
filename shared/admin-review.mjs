@@ -1,6 +1,7 @@
 import { canPublish, checks, snapshot } from "./review.mjs";
 import { isValidYear } from "./year.mjs";
 import { getTranscriptionIssues } from "./reader.mjs";
+import { hasRepublishedContent } from "./resource-rights.mjs";
 
 export const reviewCheckLabels = {
   mathematics: "Mathematical correctness",
@@ -73,17 +74,11 @@ export function getAdminReviewIssues(doc) {
   if (doc.rights === "link-only") {
     if (!doc.externalOnly)
       add("externalOnly", "Original & rights", "Enable Link to source only.");
-    if (
-      doc.original ||
-      doc.printable ||
-      doc.printablePages?.length ||
-      doc.content ||
-      doc.questions?.length
-    )
+    if (hasRepublishedContent(doc))
       add(
         "linkOnlyContent",
         "Original & rights",
-        "Link-only resources must not contain an uploaded PDF or republished text/questions.",
+        "Link-only resources must not contain uploaded PDFs, page images or republished text/questions.",
       );
   }
   if (
@@ -135,7 +130,7 @@ export async function requestAdminReview(client, doc) {
   await client
     .patch(doc._id)
     .ifRevisionId(doc._rev)
-    .set({ reviewState: "review" })
+    .set({ reviewState: "review", checks: {} })
     .unset(["reviewSnapshot", "reviewedBy", "reviewedAt"])
     .commit();
   return true;

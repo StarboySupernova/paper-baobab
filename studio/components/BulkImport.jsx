@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useClient } from "sanity";
+import { importStructuredResources } from "../../shared/structured-import.mjs";
 const codeStyle = {
   padding: 18,
   background: "#292333",
@@ -51,72 +52,13 @@ export default function BulkImport() {
             throw Error("File exceeds the 25 MB limit.");
           if (file.name.toLowerCase().endsWith(".json")) {
             const parsed = JSON.parse(await file.text());
-            const docs = Array.isArray(parsed) ? parsed : parsed.resources;
-            if (!Array.isArray(docs) || docs.length > 100)
-              throw Error(
-                "JSON must contain an array of at most 100 resource records.",
-              );
-            for (const row of docs) {
-              if (!row.title || !row.kind)
-                throw Error("Each JSON resource needs title and kind.");
-              const allowed = [
-                "title",
-                "description",
-                "kind",
-                "origin",
-                "board",
-                "qualification",
-                "subject",
-                "syllabus",
-                "year",
-                "session",
-                "component",
-                "topics",
-                "content",
-                "questions",
-                "rights",
-                "sourceUrl",
-                "licenseUrl",
-                "attribution",
-                "externalOnly",
-              ];
-              const doc = Object.fromEntries(
-                allowed
-                  .filter((k) => row[k] !== undefined)
-                  .map((k) => [k, row[k]]),
-              );
-              const id = "pb-" + crypto.randomUUID();
-              const questions = (row.questions || []).map((q, i) => ({
-                ...q,
-                _type: "question",
-                _key: "q" + i,
-                subparts: (q.subparts || []).map((s, j) => ({
-                  ...s,
-                  _type: "subpart",
-                  _key: "s" + j,
-                })),
-              }));
-              await client.create({
-                ...doc,
-                _id: "drafts." + id,
-                _type: "resource",
-                slug: {
-                  _type: "slug",
-                  current:
-                    typeof row.slug === "string"
-                      ? row.slug
-                      : row.slug?.current || id,
-                },
-                reviewState: "draft",
-                checks: {},
-                questions,
-              });
-            }
+            const result = await importStructuredResources(client, parsed);
             log(
               file.name +
                 ": " +
-                docs.length +
-                " structured drafts imported. No OCR needed.",
+                result.imported +
+                " structured drafts imported; " + result.retained +
+                " existing resources retained. No OCR needed.",
             );
             continue;
           }
@@ -275,7 +217,11 @@ export default function BulkImport() {
         accept=".pdf,.json"
         multiple
         disabled={busy}
-        onChange={(e) => upload([...e.target.files])}
+        onChange={(event) => {
+          const files = [...event.currentTarget.files];
+          event.currentTarget.value = "";
+          upload(files);
+        }}
       />
       {busy && <p>Uploading and preserving originals…</p>}
       {error && (

@@ -1,6 +1,7 @@
 import { defineType, defineField } from "sanity";
 import YearInput from "../components/YearInput.jsx";
 import { isAdministrator } from "../../shared/studio-access.mjs";
+import { hasRepublishedContent } from "../../shared/resource-rights.mjs";
 const list = (name, title, options, extra = {}) =>
   defineField({
     name,
@@ -318,13 +319,9 @@ const resource = defineType({
         doc.rights === "link-only" &&
         (!doc.externalOnly ||
           !doc.sourceUrl ||
-          doc.original ||
-          doc.printable ||
-          doc.printablePages?.length ||
-          doc.content ||
-          doc.questions?.length)
+          hasRepublishedContent(doc))
       )
-        return "Link-only resources must contain a source URL, no uploaded original or republished text/questions, and have external-only enabled.";
+        return "Link-only resources must contain a source URL, no uploaded PDFs, page images or republished text/questions, and have external-only enabled.";
       if (
         ["ccby", "permission"].includes(doc.rights) &&
         (!doc.sourceUrl || !doc.licenseUrl)

@@ -1,3 +1,5 @@
+import { studentReadingResource } from "./resource-rights.mjs";
+
 export const PREVIEW_READY = "paper-baobab:preview-ready";
 export const PREVIEW_CONTENT = "paper-baobab:preview-content";
 export const PREVIEW_ACK = "paper-baobab:preview-ack";
@@ -25,6 +27,7 @@ const pick = (value, fields) =>
       .map((field) => [field, value[field]]),
   );
 export function studentPreviewResource(doc, assets = []) {
+  doc = studentReadingResource(doc);
   const byId = new Map(assets.map((asset) => [asset._id, asset]));
   const resource = pick(doc, [
     "title",

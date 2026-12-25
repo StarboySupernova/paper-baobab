@@ -1,4 +1,5 @@
 import { isValidYear } from "./year.mjs";
+import { hasRepublishedContent } from "./resource-rights.mjs";
 
 export const checks = [
   "mathematics",
@@ -83,11 +84,7 @@ export function canPublish(doc) {
     doc.rights === "link-only" &&
     (!doc.externalOnly ||
       !doc.sourceUrl ||
-      doc.original ||
-      doc.printable ||
-      doc.printablePages?.length ||
-      doc.content ||
-      doc.questions?.length)
+      hasRepublishedContent(doc))
   )
     return false;
   if (doc.externalOnly && !doc.sourceUrl) return false;

@@ -371,6 +371,7 @@ const importJob = defineType({
     { name: "startedAt", type: "datetime", readOnly: true },
     { name: "finishedAt", type: "datetime", readOnly: true },
     { name: "leaseUntil", type: "datetime", readOnly: true },
+    { name: "leaseToken", type: "string", readOnly: true, hidden: true },
     text("rawText", "Raw extraction (before correction)", {
       readOnly: true,
       rows: 25,

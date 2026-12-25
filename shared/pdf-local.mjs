@@ -32,6 +32,8 @@ export function assertUsableText(text) {
 }
 /** Geometric line grouping is a suggestion, especially for columns and equations. */
 export function textItemsToLines(items, pdfjs, viewport) {
+  if (items.length > 10000 || items.reduce((sum, item) => sum + (item.str?.length || 0), 0) > 500000)
+    throw Error('PDF page text is too complex for automatic extraction.');
   const lines = [];
   for (const item of items) {
     if (!('str' in item) || !item.str) continue;
@@ -84,12 +86,20 @@ export async function openPdf(bytes, { maxPages = 80 } = {}) {
     numPages: document.numPages,
     async getPageText(pageNumber) {
       const page = await document.getPage(pageNumber);
-      const text = await page.getTextContent();
-      return textItemsToLines(text.items, pdfjs, page.getViewport({ scale: 1 }));
+      try {
+        const text = await page.getTextContent();
+        return textItemsToLines(text.items, pdfjs, page.getViewport({ scale: 1 }));
+      } finally { page.cleanup(); }
     },
     async renderPage(pageNumber, { maxDimension = 1300 } = {}) {
+      if (!Number.isInteger(maxDimension) || maxDimension < 256 || maxDimension > 2000)
+        throw Error('Render dimension must be 256–2000 pixels.');
       const page = await document.getPage(pageNumber);
       const unscaled = page.getViewport({ scale: 1 });
+      if (![unscaled.width, unscaled.height].every(v => Number.isFinite(v) && v > 0 && v <= 20000)) {
+        page.cleanup();
+        throw Error('PDF page dimensions are invalid or exceed the automatic processing limit.');
+      }
       const scale = maxDimension / Math.max(unscaled.width, unscaled.height);
       const viewport = page.getViewport({ scale });
       const surface = canvas.createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));

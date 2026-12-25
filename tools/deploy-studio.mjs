@@ -38,7 +38,7 @@ export function studioDeploymentEnv(env, siteUrl) {
     SANITY_STUDIO_SITE_URL: site,
     SANITY_STUDIO_BASEPATH: "/",
   };
-  for (const key of ["SANITY_API_TOKEN", "MATHPIX_APP_ID", "MATHPIX_APP_KEY"])
+  for (const key of ["SANITY_API_TOKEN", "MATHPIX_APP_ID", "MATHPIX_APP_KEY", "SANITY_BUILD_READ_TOKEN"])
     delete result[key];
   return result;
 }

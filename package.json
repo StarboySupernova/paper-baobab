@@ -16,13 +16,16 @@
     "studio": "node tools/studio.mjs",
     "worker": "node --env-file-if-exists=.env tools/worker.mjs",
     "seed": "node --env-file-if-exists=.env tools/seed.mjs",
-    "test:security": "node --test tests/security.test.mjs",
+    "test:security": "node --test tests/security.test.mjs tests/security-v2.test.mjs",
     "check:assets": "node tools/verify-assets.mjs",
     "test": "node --test tests/*.test.mjs",
     "install:ci": "npm install --no-audit --no-fund",
     "repair:algebra": "node --env-file-if-exists=.env tools/restore-bundled-original.mjs --original algebra-practice",
     "upgrade:drafts": "node --env-file-if-exists=.env tools/upgrade-bundled-drafts.mjs",
-    "deploy:studio": "node tools/deploy-studio.mjs"
+    "deploy:studio": "node tools/deploy-studio.mjs",
+    "worker:check": "node --env-file-if-exists=.env tools/worker.mjs --check",
+    "check:production": "node --env-file-if-exists=.env tools/check-production.mjs",
+    "audit:public": "node --env-file-if-exists=.env tools/audit-public-access.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.2.1",

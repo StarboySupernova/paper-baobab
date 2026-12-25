@@ -1,6 +1,8 @@
 require("dotenv").config({
   path: require("path").resolve(__dirname, "../.env"),
 });
+// Retain the dedicated read-only build token for gatsby-node only.
+for (const key of ["SANITY_API_TOKEN", "MATHPIX_APP_ID", "MATHPIX_APP_KEY"]) delete process.env[key];
 module.exports = {
   siteMetadata: {
     title: "Paper Baobab",

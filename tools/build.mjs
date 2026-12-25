@@ -30,7 +30,7 @@ const web = spawnSync(
   {
     cwd: new URL("../web/", import.meta.url),
     stdio: "inherit",
-    env: publicEnv(process.env),
+    env: {...publicEnv(process.env), ...(process.env.SANITY_BUILD_READ_TOKEN ? {SANITY_BUILD_READ_TOKEN:process.env.SANITY_BUILD_READ_TOKEN} : {})},
   },
 );
 if (web.error) throw web.error;
@@ -49,7 +49,7 @@ const studioEnv = {
   SANITY_STUDIO_SITE_URL: buildWebsiteUrl(process.env),
 };
 // Studio only needs public project configuration and browser authentication.
-for (const name of ["SANITY_API_TOKEN", "MATHPIX_APP_KEY", "MATHPIX_APP_ID"])
+for (const name of ["SANITY_API_TOKEN", "MATHPIX_APP_KEY", "MATHPIX_APP_ID", "SANITY_BUILD_READ_TOKEN"])
   delete studioEnv[name];
 const result = spawnSync(
   process.execPath,

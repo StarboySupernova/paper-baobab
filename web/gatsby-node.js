@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 exports.createPages = async ({ actions, reporter }) => {
+  const { publicResource } = await import("../shared/public-resource.mjs");
   const { canPublish } = await import("../shared/review.mjs");
   const { mergeTopics } = await import("../shared/topics.mjs");
   const { studentReadingResource } = await import("../shared/resource-rights.mjs");
@@ -23,6 +24,7 @@ exports.createPages = async ({ actions, reporter }) => {
       apiVersion: "2026-12-01",
       useCdn: false,
       perspective: "published",
+      token: process.env.SANITY_BUILD_READ_TOKEN || undefined,
     });
     liveTopics = await client.fetch(
       '*[_type=="topic" && !(_id in path("drafts.**"))]{title,description,"slug":slug.current}',
@@ -70,6 +72,7 @@ exports.createPages = async ({ actions, reporter }) => {
         manifest[resource.slug]?.sourceSha256,
     }));
   }
+  resources = resources.map(publicResource);
   const cards = resources.map((r) => {
     const {
       content,

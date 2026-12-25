@@ -1,7 +1,7 @@
 import {readdir,readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
-export const sensitive = ["SANITY_API_TOKEN","MATHPIX_APP_KEY","MATHPIX_APP_ID"];
+export const sensitive = ["SANITY_API_TOKEN","MATHPIX_APP_KEY","MATHPIX_APP_ID", "SANITY_BUILD_READ_TOKEN"];
 export function publicEnv(env) {
   const copy = {...env};
   for (const name of sensitive) delete copy[name];
@@ -16,7 +16,7 @@ export async function verify(dir,env) {
     if (entry.isDirectory()) await verify(path,env);
     else if (/\.(js|mjs|cjs|html?|json|map|css|txt|xml|svg|webmanifest)$/i.test(path)) {
       const body = await readFile(path,"utf8");
-      if (values.some(v=>body.includes(v)) || /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|SANITY_API_TOKEN|MATHPIX_APP_KEY/.test(body))
+      if (values.some(v=>body.includes(v)) || /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|SANITY_API_TOKEN|MATHPIX_APP_KEY|SANITY_BUILD_READ_TOKEN/.test(body))
         throw Error("Possible private material in "+path+". Inspect locally before deployment.");
     }
   }

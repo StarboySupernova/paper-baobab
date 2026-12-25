@@ -1,3 +1,4 @@
+import { retryAllowed, retryExtraction, uncertainPaid } from "../../shared/extraction-session.mjs";
 import { getTranscriptionIssues } from "../../shared/reader.mjs";
 import { useWebsiteUrl } from "./useWebsiteUrl.js";
 import {
@@ -179,24 +180,29 @@ export function OpenPublishedResource(props) {
 }
 export function RetryJob(props) {
   const client = useClient({ apiVersion: "2026-12-01" });
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
   const doc = props.draft || props.published;
-  const expired =
-    doc?.status === "processing" &&
-    (!doc.leaseUntil || new Date(doc.leaseUntil) < new Date());
   return {
-    label: "Retry / resume extraction",
-    disabled: !doc || (!["failed", "blocked"].includes(doc.status) && !expired),
+    label: busy ? "Queueing extraction…" : "Retry / resume extraction",
+    disabled: busy || !retryAllowed(doc),
+    title: doc && uncertainPaid(doc)
+      ? "Reconcile the paid submission in Mathpix before retrying. An administrator must record the verified provider ID."
+      : "Retry a failed job or a job whose processing lease has expired.",
     onHandle: async () => {
-      await client
-        .patch(doc._id)
-        .ifRevisionId(doc._rev)
-        .set({
-          status: "queued",
-          message:
-            "Queued for retry. Existing provider ID is retained to avoid duplicate OCR billing.",
-        })
-        .commit();
-      props.onComplete();
+      if (pending.current || !retryAllowed(doc)) return;
+      pending.current = true;
+      setBusy(true);
+      try { await retryExtraction(client, doc); }
+      catch (error) {
+        toast.push({status:"error", title:"Could not queue extraction",
+          description: error.statusCode === 409 ? "Job changed. Reload its saved status before retrying." : "Check the saved job, connection and permissions."});
+      } finally {
+        pending.current = false;
+        setBusy(false);
+        props.onComplete?.();
+      }
     },
   };
 }

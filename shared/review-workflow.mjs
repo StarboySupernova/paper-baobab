@@ -1,3 +1,4 @@
+import {hasPublicApproval, publicationSnapshot} from "./publication-content.mjs";
 import { canPublish, checks, snapshot } from "./review.mjs";
 import { getAdminReviewIssues, reviewCheckLabels } from "./admin-review.mjs";
 
@@ -42,16 +43,17 @@ export function getReviewWorkflow(
     publishDisabled = false,
   } = {},
 ) {
-  const issues = getAdminReviewIssues(doc);
+  const publicDocument = hasPublicApproval(doc);
+  const issues = publicDocument ? [] : getAdminReviewIssues(doc);
   const approved = canPublish(doc);
   const hasDraft = Boolean(doc?._id?.startsWith("drafts."));
   const publishedNow = Boolean(
     published &&
     canPublish(published) &&
     approved &&
-    snapshot(doc) === snapshot(published),
+    publicationSnapshot(doc) === publicationSnapshot(published),
   );
-  const progress = getReviewProgress(doc);
+  const progress = getReviewProgress(publicDocument ? {checks:Object.fromEntries(checks.map(k=>[k,true]))} : doc);
   const { checked, total, remaining } = progress;
   const queued = doc?.reviewState === "review";
   const stale = doc?.reviewState === "approved" && !approved;

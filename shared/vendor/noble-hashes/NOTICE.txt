@@ -1,0 +1,1 @@
+Selected ESM modules from @noble/hashes 1.8.0, MIT licensed. The utils crypto import uses the included browser-compatible crypto module through a relative path. Source map references were removed. No algorithm changes.

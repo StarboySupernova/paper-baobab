@@ -1,5 +1,6 @@
 import { publicEnv, verify } from "./verify-assets.mjs";
 import { existsSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { buildWebsiteUrl } from "../shared/site-url.mjs";
 if (existsSync(new URL("../.env", import.meta.url)))
@@ -24,6 +25,9 @@ function run(args, env = process.env) {
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status || 1);
 }
+// Old generated pages must not survive an unpublish or a change of content mode.
+await Promise.all(["../web/public/", "../web/.cache/"].map(name =>
+  rm(new URL(name, import.meta.url), { recursive: true, force: true })));
 const web = spawnSync(
   process.execPath,
   ["../node_modules/gatsby/cli.js", "build"],

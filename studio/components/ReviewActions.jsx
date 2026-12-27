@@ -1,3 +1,4 @@
+import {publishPrivateReview} from "../../shared/private-publication.mjs";
 import { retryAllowed, retryExtraction, uncertainPaid } from "../../shared/extraction-session.mjs";
 import { getTranscriptionIssues } from "../../shared/reader.mjs";
 import { useWebsiteUrl } from "./useWebsiteUrl.js";
@@ -138,22 +139,31 @@ export function Approve(props) {
 export function guardedPublish(Original) {
   return function GuardedPublish(props) {
     const user = useCurrentUser();
+    const client = useClient({apiVersion:"2026-12-01"});
+    const toast = useToast();
+    const [busy, setBusy] = useState(false);
+    const pending = useRef(false);
     const action = Original(props);
     if (!action) return action;
-    const admin = isAdministrator(user);
-    const gaps = getTranscriptionIssues(props.draft || props.published);
-    const valid =
-      admin && !gaps.length && canPublish(props.draft || props.published);
+    const doc = props.draft;
+    const ready = isAdministrator(user) && doc && !props.transactionSyncLock?.enabled &&
+      !getTranscriptionIssues(doc).length && canPublish(doc);
     return {
       ...action,
-      disabled: action.disabled || !valid,
-      title: !admin
-        ? "Only a project Administrator can publish resources."
-        : gaps.length
-          ? "Correct the detected transcription gaps before publishing this revision."
-          : valid
-            ? action.title
-            : "Admin approval is missing or this content changed after approval. Review and approve this revision.",
+      label: busy ? "Publishing…" : action.label,
+      disabled: action.disabled || !ready || busy,
+      title: ready ? "Publish student content and retain review details in authenticated draft history." : "An administrator must approve the saved draft before publication.",
+      onHandle: async () => {
+        if (!ready || action.disabled || pending.current) return;
+        pending.current = true;
+        setBusy(true);
+        try {
+          await publishPrivateReview(client.withConfig({perspective:"raw",useCdn:false,maxRetries:0}), doc, props.published);
+          toast.push({status:"success",title:"Resource published",description:"Rebuild the student website to make the revision visible."});
+        } catch (error) {
+          toast.push({status:"error",title:"Publication did not complete",description:error.statusCode === 409 ? "The draft or publication changed. Reload before retrying." : "Check the saved publication, validation and permissions before retrying."});
+        } finally {pending.current=false;setBusy(false);props.onComplete?.();}
+      },
     };
   };
 }

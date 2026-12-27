@@ -311,6 +311,8 @@ const resource = defineType({
     str("reviewedBy", "Approved by", { readOnly: true, group: "review" }),
     { name: "reviewedAt", type: "datetime", readOnly: true, group: "review" },
     { name: "reviewSnapshot", type: "text", hidden: true },
+    {name:"publication",title:"Public content validation",type:"object",hidden:true,readOnly:true,
+      fields:[{name:"version",type:"number"},{name:"contentHash",type:"string"}]},
   ],
   validation: (R) =>
     R.custom((doc) => {
@@ -334,6 +336,16 @@ const resource = defineType({
   preview: {
     select: { title: "title", subtitle: "reviewState", media: "original" },
   },
+});
+const resourceReview = defineType({
+  name:"resourceReview",title:"Publication review history",type:"document",readOnly:true,
+  fields:[
+    str("resourceId","Resource ID"),str("publicContentHash","Published content hash"),
+    str("reviewedBy","Reviewer"),{name:"reviewedAt",type:"datetime"},
+    text("reviewNotes","Review notes"),text("reviewSnapshot","Reviewed content"),
+    text("archivedDocument","Archived source document"),
+    {name:"checks",type:"object",fields:checkNames.map(name=>({name,type:"boolean"}))},
+  ],
 });
 const importJob = defineType({
   name: "importJob",
@@ -446,6 +458,7 @@ export const schemaTypes = [
   question,
   subpart,
   importJob,
+  resourceReview,
   syllabus,
   ...["topic", "examBoard", "qualification", "subject"].map(taxonomy),
 ];

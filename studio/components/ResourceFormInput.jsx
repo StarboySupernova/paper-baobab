@@ -8,7 +8,6 @@ import {
   useSyncState,
   useValidationStatus,
   useDocumentOperation,
-  useDocumentOperationEvent,
   useSetPerspective,
   usePerspective,
   set,
@@ -23,6 +22,8 @@ import {
 } from "../../shared/admin-review.mjs";
 import { adminReviewCopy } from "../../shared/labels.mjs";
 import PublishedResourceLink from "./PublishedResourceLink.jsx";
+import {publishPrivateReview} from "../../shared/private-publication.mjs";
+import ReviewHistory from "./ReviewHistory.jsx";
 import ReviewWorkflow from "./ReviewWorkflow.jsx";
 
 const errorMessage = (error) =>
@@ -50,14 +51,11 @@ function ResourceReviewPanel({ input }) {
     "resource",
   );
   const { publish } = useDocumentOperation(id, "resource");
-  const operation = useDocumentOperationEvent(id, "resource");
   const setPerspective = useSetPerspective();
   const perspective = usePerspective();
   const [busy, setBusy] = useState("");
   const [feedback, setFeedback] = useState(null);
   const pending = useRef(false);
-  const publishing = useRef(false);
-  const previousEvent = useRef(operation);
   const release = doc?._id?.startsWith("versions.");
   const readOnly = Boolean(input.readOnly || release);
   const model = getReviewWorkflow(doc, {
@@ -70,31 +68,9 @@ function ResourceReviewPanel({ input }) {
     publishDisabled: Boolean(publish.disabled),
   });
   useEffect(() => {
-    if (
-      !publishing.current ||
-      operation === previousEvent.current ||
-      operation?.op !== "publish"
-    )
-      return;
-    previousEvent.current = operation;
-    publishing.current = false;
-    pending.current = false;
-    setBusy("");
-    setFeedback(
-      operation.type === "success"
-        ? {
-            stage: 3,
-            message:
-              "Published successfully. The student website will update after deployment finishes.",
-          }
-        : { error: true, message: errorMessage(operation.error) },
-    );
-  }, [operation]);
-  useEffect(() => {
     setFeedback(null);
     setBusy("");
     pending.current = false;
-    publishing.current = false;
   }, [id]);
 
   async function run(action) {
@@ -141,29 +117,21 @@ function ResourceReviewPanel({ input }) {
       setBusy("");
     }
   }
-  function publishApproved() {
+  async function publishApproved() {
     if (pending.current) return;
-    if (!model.canPublish) {
-      setFeedback({
-        error: true,
-        message:
-          "Publication is blocked. Resolve the listed issues and approve the saved revision first.",
-      });
+    if (!model.canPublish || !administrator || isSyncing || !draft?._rev) {
+      setFeedback({error:true,message:"Publication is blocked. Approve the saved draft and resolve the listed issues first."});
       return;
     }
-    pending.current = true;
-    publishing.current = true;
-    previousEvent.current = operation;
+    pending.current=true;
     setBusy("publish");
-    setFeedback({ message: "Publishing the approved revision…" });
+    setFeedback({message:"Publishing the approved revision…"});
     try {
-      publish.execute();
+      await publishPrivateReview(client.withConfig({perspective:"raw",useCdn:false,maxRetries:0}),draft,published);
+      setFeedback({stage:3,message:"Published successfully. Rebuild the student website to make the revision visible."});
     } catch (error) {
-      publishing.current = false;
-      pending.current = false;
-      setBusy("");
-      setFeedback({ error: true, message: errorMessage(error) });
-    }
+      setFeedback({error:true,message:error?.statusCode===409 ? "The draft or publication changed. Reload before retrying." : "Publication could not be confirmed. Check the saved publication and permissions before retrying."});
+    } finally {pending.current=false;setBusy("");}
   }
   function check(key, value) {
     if (!model.checksEditable || pending.current) return;
@@ -249,6 +217,7 @@ function ResourceReviewPanel({ input }) {
         }}
       />
       {doc?._id && <PublishedResourceLink documentId={doc._id} />}
+      {administrator && <ReviewHistory documentId={id} revision={published?._rev} />}
     </Stack>
   );
 }

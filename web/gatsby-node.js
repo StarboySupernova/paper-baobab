@@ -32,6 +32,8 @@ exports.createPages = async ({ actions, reporter }) => {
     const docs = await client.fetch(
       '*[_type=="resource" && !(_id in path("drafts.**"))]{...,"originalUrl":original.asset->url,"printableUrl":printable.asset->url,"printablePageUrls":printablePages[].asset->url,"pageImageUrls":pageImages[].asset->url,"questionDiagrams":questions[]{number,"images":diagrams[].asset->url},"questionSourcePapers":questions[]{number,"slug":sourcePaper->slug.current,"title":sourcePaper->title}}',
     );
+    if (docs.some(doc => doc.reviewedBy || doc.reviewSnapshot || doc.reviewNotes))
+      reporter.warn("Legacy public review metadata remains. Run privacy:migrate -- --check, then --apply after deploying both Studios.");
     resources = docs
       .filter(canPublish)
       .map((x) => ({ ...studentReadingResource(x), slug: x.slug?.current || x.slug }));

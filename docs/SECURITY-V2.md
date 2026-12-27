@@ -1,3 +1,7 @@
+Free-plan clarification from Privacy v3
+
+Private datasets require a Sanity plan that includes them. On Free, follow docs/PRIVACY-V3.md. SANITY_BUILD_READ_TOKEN support remains optional. Publication review metadata is protected through authenticated draft records, without a private dataset.
+
 PAPER-BAOBAB Security & Reliability v2
 
 This update applies after Security v1. It was built from the uploaded source export plus v1. The installer checks affected files and required helpers before writing, keeps original bytes in a sibling backup, and refuses to overwrite local edits. Node 22.13 through 25 and the project's existing installed dependencies are required. No additional runtime dependencies are added.

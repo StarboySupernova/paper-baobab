@@ -50,7 +50,7 @@ export default defineConfig({
               .child(
                 S.documentList()
                   .title("Approved resources")
-                  .filter('_type=="resource" && reviewState=="approved"'),
+                  .filter('_type=="resource" && (reviewState=="approved" || publication.version==1)'),
               ),
             S.listItem()
               .title("Website settings")
@@ -61,7 +61,7 @@ export default defineConfig({
               ),
             S.divider(),
             ...S.documentTypeListItems().filter(
-              (item) => item.getId() !== "websiteSettings",
+              (item) => !["websiteSettings", "resourceReview"].includes(item.getId()),
             ),
           ]),
       defaultDocumentNode: (S, { schemaType }) =>
@@ -89,7 +89,9 @@ export default defineConfig({
               ),
             OpenPublishedResource,
           ]
-        : context.schemaType === "importJob"
+        : context.schemaType === "resourceReview"
+          ? []
+          : context.schemaType === "importJob"
           ? [RetryJob, ...prev.filter((x) => x.action === "delete")]
           : prev,
   },

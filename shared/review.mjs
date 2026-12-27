@@ -1,3 +1,4 @@
+import {hasPublicApproval} from "./publication-content.mjs";
 import { isValidYear } from "./year.mjs";
 import { hasRepublishedContent } from "./resource-rights.mjs";
 
@@ -57,12 +58,15 @@ export function snapshot(doc) {
   );
 }
 export function canPublish(doc) {
+  if (!doc) return false;
+  const publicApproval = hasPublicApproval(doc);
   if (
+    !publicApproval && (
     !doc ||
     doc.reviewState !== "approved" ||
     !doc.reviewedBy ||
     !checks.every((k) => doc.checks?.[k]) ||
-    doc.reviewSnapshot !== snapshot(doc)
+    doc.reviewSnapshot !== snapshot(doc))
   )
     return false;
   if (!isValidYear(doc.year)) return false;
